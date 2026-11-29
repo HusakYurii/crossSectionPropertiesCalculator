@@ -9,12 +9,19 @@ import { katex } from '@mdit/plugin-katex'
 export default defineConfig({
   base: './',
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@packages-cs-calculator': fileURLToPath(new URL('./src/packages/cs-calculator', import.meta.url)),
+      '@packages-diagram-loads': fileURLToPath(new URL('./src/packages/diagram-loads', import.meta.url)),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
   },
   test: {
-    include: ['tests/**/*.test.ts'],
     environment: 'node',
     testTimeout: 30000,
+    projects: [
+      { extends: true, test: { name: 'app', include: ['tests/**/*.test.ts'] } },
+      { extends: true, test: { name: 'cs-calculator', include: ['src/packages/cs-calculator/tests/**/*.test.ts'] } },
+    ],
   },
   plugins: [
     vue({ include: [/\.vue$/, /\.md$/] }),

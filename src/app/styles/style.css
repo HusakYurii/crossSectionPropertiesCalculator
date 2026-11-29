@@ -5,6 +5,8 @@
 }
 
 :root {
+  /* height of the bottom-right tab strip; the lists above it keep this much room at their end */
+  --app-tabs-height: 32px;
   /* ---- Typeface: the one font every piece of text in the app uses ---- */
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* the toast library reads its font from this variable of its own */

@@ -1,34 +1,35 @@
 <script setup lang="ts">
-import { TopPanel } from '@/features/top-bar';
-import { StandardShapesModalEditor } from '@/features/standard-shapes-modal-editor';
-import { ShapesList } from '@/features/shapes-list';
-import { View } from '@/features/shapes-viewer';
-import { InfoPanels } from '@/features/help-panel';
-import { infoPanelState } from '@/store/ui/infoPanel';
+import { computed, onMounted, onUnmounted, provide, readonly, ref } from 'vue';
+import TopPanel from './top-bar/TopPanel.vue';
+import AppTabs from './AppTabs.vue';
+import { CsWorkspace } from '@packages-cs-calculator/index';
+import { DiagramWorkspace } from '@packages-diagram-loads/index';
+import { APP_INFO_PANEL_API_KEY } from '@/shared/types/appInfoPanelAPI';
+import type { AppInfoPanelAPI } from '@/shared/types/appInfoPanelAPI';
+import type { InfoTopic } from '@/app/state/ui/infoTopics';
+import HelpPages from '@/app/features/help-docs/HelpPages.vue';
+import { closeInfoPanel, infoPanelState, openInfoPanel } from '@/app/state/ui/infoPanel';
 import { useHotKey } from '@/shared/composables/useHotKey';
 import { nativeHotKeysService } from '@/shared/services/hotkeys/NativeHotKeysService';
-import { copySelectedShape, duplicateSelectedShape, pasteShape } from '@/store/shapeClipboard';
-import { history } from '@/store/history';
-import { useEditorPanelsResize, RESIZE_TARGETS } from './useEditorPanelsResize';
-import { computed, onMounted, onUnmounted } from 'vue';
+import { appHistory } from '@/app/history/AppHistory';
+import { state } from '@/app/state/state';
+import { DIAGRAM_TAB } from '@/app/state/appState';
+
+// every workspace sits below this component, so the packages get the info panel API by inject
+const appInfoPanelAPI: AppInfoPanelAPI<InfoTopic> = { infoPanelState: readonly(infoPanelState), openInfoPanel, closeInfoPanel };
+provide(APP_INFO_PANEL_API_KEY, appInfoPanelAPI as AppInfoPanelAPI);
+
+const appState = state.state;
+// the Diagram panel width is kept here, the workspace is unmounted on other tabs
+const diagramPanelWidth = ref(360);
+
+const diagramItems = computed(() => Object.values(appState.csCalculatorProjects).map(({ id, name }) => ({ id, name })));
+const activeCalculator = computed(() => state.getActiveCalculator());
 
 // Undo and redo are in the bubble phase: the shape dialog stops keydown from bubbling, so while it is open the app
 // history never hears the key (the dialog has its own history in the capture phase)
-useHotKey('undo', () => { history.undo(); });
-useHotKey('redo', () => { history.redo(); });
-
-// Cmd/Ctrl+C copies the selected shape, Cmd/Ctrl+V pastes it, Cmd/Ctrl+D duplicates it without touching the clipboard.
-// Like the app undo they are in the bubble phase, so a modal that stops keydown keeps them quiet.
-// Returning false (nothing to do) leaves the browser its own behaviour, e.g. Cmd+D (bookmark) with no shape selected
-const isClipboardBlocked = () => infoPanelState.topic !== null || history.isBlocked();
-useHotKey('copy', () => !isClipboardBlocked() && copySelectedShape());
-useHotKey('paste', () => !isClipboardBlocked() && pasteShape());
-useHotKey('duplicate', () => !isClipboardBlocked() && duplicateSelectedShape());
-
-const {
-	leftWidth,
-	startResize
-} = useEditorPanelsResize();
+useHotKey('undo', () => { appHistory.undo(); });
+useHotKey('redo', () => { appHistory.redo(); });
 
 const shouldInert = computed(() => infoPanelState.topic !== null);
 
@@ -47,29 +48,21 @@ onUnmounted(() => nativeHotKeysService.deactivate());
 	<div class="app">
 		<TopPanel :inert="shouldInert" />
 
-		<div class="app-body" :inert="shouldInert">
-			<div class="panel-slot panel-slot--left" :style="{ width: `${leftWidth}px` }">
-				<ShapesList class="panel-content" />
-				<div class="resize-handle resize-handle--vertical resize-handle--east" aria-hidden="true"
-					@mousedown="startResize(RESIZE_TARGETS.LEFT, $event)" />
-			</div>
+		<DiagramWorkspace v-if="appState.session.activeTabID === DIAGRAM_TAB" v-model:panel-width="diagramPanelWidth" :items="diagramItems"
+			@open="state.openCsTab" @create="state.createCsProject($event)" />
+		<CsWorkspace v-else-if="activeCalculator" :key="activeCalculator.id" :calculator="activeCalculator" />
 
-			<div class="panel-slot panel-slot--middle">
-				<div class="panel-section panel-section--canvas">
-					<View class="panel-content" />
-				</div>
-			</div>
-		</div>
+		<AppTabs />
 
 		<div class="modals-container" :inert="shouldInert"></div>
 		<div class="info-page-container"></div>
-		<InfoPanels />
-		<StandardShapesModalEditor />
+		<HelpPages />
 	</div>
 </template>
 
 <style scoped>
 .app {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	height: 100vh;
@@ -87,61 +80,5 @@ onUnmounted(() => nativeHotKeysService.deactivate());
 
 .info-page-container {
 	z-index: 200;
-}
-
-.app-body {
-	display: flex;
-	flex: 1;
-	min-height: 0;
-}
-
-.panel-slot {
-	position: relative;
-	display: flex;
-	min-height: 0;
-	min-width: 0;
-}
-
-.panel-slot--left {
-	flex-shrink: 0;
-}
-
-.panel-slot--middle {
-	flex: 1;
-	flex-direction: column;
-	overflow: hidden;
-}
-
-.panel-section--canvas {
-	flex: 1;
-	min-height: 0;
-	min-width: 0;
-	overflow: hidden;
-}
-
-.panel-content {
-	height: 100%;
-}
-
-.resize-handle {
-	position: absolute;
-	z-index: 10;
-	touch-action: none;
-}
-
-.resize-handle--vertical {
-	top: 0;
-	bottom: 0;
-	width: 6px;
-	cursor: col-resize;
-}
-
-.resize-handle--east {
-	right: -3px;
-}
-
-.resize-handle:hover,
-.resize-handle:active {
-	background: var(--color-fill-active);
 }
 </style>

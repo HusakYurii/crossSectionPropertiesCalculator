@@ -9,6 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:app": "vitest run --project app",
+    "test:cs": "vitest run --project cs-calculator",
+    "test:cs:watch": "vitest --project cs-calculator",
     "check:types": "node scripts/check-types-colocation.mjs",
     "lint": "eslint src && npm run check:types"
   },

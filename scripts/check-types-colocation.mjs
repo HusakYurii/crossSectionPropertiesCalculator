@@ -7,18 +7,22 @@ import ts from 'typescript';
 import { parse as parseSfc } from 'vue/compiler-sfc';
 
 const SRC = path.resolve('src');
+const PKG = 'src/packages/cs-calculator';
+const PKG_SRC = path.resolve(PKG);
 /** owner-less pure type modules: any file here may export shared types (plain names, the folder says "types") */
-const TYPE_MODULE_DIRS = ['src/shared/types/', 'src/shared/shapes/types/'];
+const TYPE_MODULE_DIRS = [`${PKG}/types/`, `${PKG}/shapes/types/`, 'src/shared/types/'];
 /** value-derived types (typeof / keyof typeof …) stay next to their value */
 const VALUE_DERIVED = {
-	'src/store/store.ts': ['Store'],
-	'src/store/appSessionState.ts': ['AppSessionState'],
-	'src/store/ui/infoPanel.ts': ['InfoTopic'],
-	'src/store/persistence/projectFile.ts': ['ProjectFile', 'ProjectState'],
-	'src/shared/math/snap.ts': ['SnapStep'],
+	[`${PKG}/store/store.ts`]: ['Store', 'StoreActions'],
+	[`${PKG}/store/csCalculatorSessionState.ts`]: ['SessionActions'],
+	[`${PKG}/store/ui/sectionModal.ts`]: ['SectionModalActions'],
+	[`${PKG}/store/persistence/projectFile.ts`]: ['ProjectFile', 'ProjectState'],
+	[`${PKG}/math/snap.ts`]: ['SnapStep'],
+	[`${PKG}/store/ui/infoTopics.ts`]: ['CsInfoTopic'],
+	'src/app/state/ui/infoTopics.ts': ['InfoTopic'],
 };
 /** .types.ts contract modules that have no same-named origin file */
-const OWNERLESS_TYPES_FILES = ['src/features/top-bar/menu/menu.types.ts', 'src/features/standard-shapes-modal-editor/sectionForm.types.ts'];
+const OWNERLESS_TYPES_FILES = ['src/shared/components/menu/menu.types.ts', `${PKG}/features/standard-shapes-modal-editor/sectionForm.types.ts`];
 
 const rel = (f) => path.relative(process.cwd(), f).split(path.sep).join('/');
 const inTypeModuleDir = (f) => TYPE_MODULE_DIRS.some((d) => rel(f).startsWith(d));
@@ -26,7 +30,7 @@ const files = [];
 (function walk(dir) {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
 		const p = path.join(dir, e.name);
-		if (e.isDirectory()) walk(p);
+		if (e.isDirectory()) { if (!`${rel(p)}/`.includes('/tests/')) walk(p); }
 		else if (/\.(ts|vue)$/.test(e.name) && !e.name.endsWith('.d.ts')) files.push(p);
 	}
 })(SRC);
@@ -40,7 +44,9 @@ function sourceOf(file) {
 }
 function resolve(from, spec) {
 	let base;
-	if (spec.startsWith('@/')) base = path.join(SRC, spec.slice(2));
+	if (spec.startsWith('@packages-cs-calculator/')) base = path.join(PKG_SRC, spec.slice('@packages-cs-calculator/'.length));
+	else if (spec.startsWith('@packages-diagram-loads/')) base = path.resolve('src/packages/diagram-loads', spec.slice('@packages-diagram-loads/'.length));
+	else if (spec.startsWith('@/')) base = path.join(SRC, spec.slice(2));
 	else if (spec.startsWith('.')) base = path.resolve(path.dirname(from), spec);
 	else return null; // packages, virtual modules
 	for (const c of [base, `${base}.ts`, path.join(base, 'index.ts')]) {

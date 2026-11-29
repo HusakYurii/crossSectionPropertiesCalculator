@@ -1,0 +1,25 @@
+.resize-handle {
+	position: absolute;
+	z-index: 10;
+	touch-action: none;
+}
+
+.resize-handle--vertical {
+	top: 0;
+	bottom: 0;
+	width: 6px;
+	cursor: col-resize;
+}
+
+.resize-handle--east {
+	right: -3px;
+}
+
+.resize-handle:hover,
+.resize-handle:active {
+	background: var(--color-fill-active);
+}
+
+.resize-handle--west {
+	left: -3px;
+}
