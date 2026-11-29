@@ -4,7 +4,7 @@ import {
 	ShapesInteractionService,
 	DimensionsWithTextLabelInteractionService,
 	ObjectSnapInteractionService,
-} from './services';
+} from './services/index.ts';
 
 import {
 	BeamsDrawTargetCollection,
@@ -24,18 +24,18 @@ import QuickSolverActions from './quickActions/QuickSolverActions.vue';
 import ObjectSnapActions from './quickActions/ObjectSnapActions.vue';
 import { useSnapControl } from '@packages-cs-calculator/store/composables/useSnapControl';
 import { ShapeDimensionSource } from '@packages-cs-calculator/store/dimensionSources/ShapeDimensionSource';
-import { CompositeSectionOverlays } from './compositeSection/CompositeSectionOverlays';
-import { getShapeVertexOffsets } from './objectSnap/shapeVertices';
-import { drawObjectSnapMarkers } from './objectSnap/ObjectSnapMarkers';
+import { CompositeSectionOverlays } from './compositeSection/CompositeSectionOverlays.ts';
+import { getShapeVertexOffsets } from './objectSnap/shapeVertices.ts';
+import { drawObjectSnapMarkers } from './objectSnap/ObjectSnapMarkers.ts';
 import { getActiveSnapStep } from '@packages-cs-calculator/math/snap';
 import { AXIS_STYLE, CANVAS_FONT } from '@packages-cs-calculator/canvas/canvasStyle';
-import { MAIN_VIEW_FIT } from './constants';
+import { MAIN_VIEW_FIT } from './constants.ts';
 
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
 import { getHollowRectangleRingLengths } from '@packages-cs-calculator/solvers';
-import { useDimensionsWithTextLabelEdit, EDITOR_MIN_WIDTH } from './composables/useDimensionsWithTextLabelEdit';
-import { useQuickSolverOverlays } from './composables/useQuickSolverOverlays';
+import { useDimensionsWithTextLabelEdit, EDITOR_MIN_WIDTH } from './composables/useDimensionsWithTextLabelEdit.ts';
+import { useQuickSolverOverlays } from './composables/useQuickSolverOverlays.ts';
 
 const calc = useCSCalculator();
 const { store, history, session, events } = calc;
@@ -88,7 +88,7 @@ const fitToScreen = () => {
 let hasCanvasSize = false;
 let pendingFit = !session.viewTransform && Object.keys(store.geometry).length > 0;
 let unsubscribeProjectLoaded: (() => void) | null = null;
-let removeDragBlocker = () => {};
+let removeDragBlocker = () => { };
 
 const { enabled: snapEnabled, step: snapStep, toggle: toggleSnap, options: snapOptions } = useSnapControl();
 const viewActions = createCanvasViewActions(() => scene, fitToScreen);

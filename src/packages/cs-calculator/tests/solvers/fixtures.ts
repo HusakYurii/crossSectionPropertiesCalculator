@@ -2,7 +2,7 @@ import type { Geometry } from '@packages-cs-calculator/shapes/types/common.types
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import stiffenedSkinPanel from '@packages-cs-calculator/features/cs-menus/exampleProjects/stiffened-skin-panel.json';
+import stiffenedSkinPanel from '@packages-cs-calculator/features/top-bar/exampleProjects/stiffened-skin-panel.json';
 
 /** one realistic geometry (mm) per supported shape type; the sizes come from the example projects where there is one */
 const base = { isNegative: false, rotation: 0 } as const;

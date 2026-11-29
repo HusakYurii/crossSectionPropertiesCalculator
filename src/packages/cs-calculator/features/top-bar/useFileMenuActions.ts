@@ -12,7 +12,7 @@ import { createReportSnapshot, saveReportSnapshot } from '@packages-cs-calculato
 import { EXAMPLE_PROJECTS } from './exampleProjects';
 import type { ExampleProjectId } from './exampleProjects/index.types';
 import { IMPORT_ERRORS } from './importMessages';
-import type { CsSectionAction, CsSectionDialogsState } from './useCsSectionMenu.types';
+import type { CsSectionAction, CsSectionDialogsState } from './useFileMenuActions.types';
 
 // 'examples' only keys the parent item of the submenu, it is never dispatched
 type SectionMenuValue = CsSectionAction | 'examples';
@@ -60,7 +60,7 @@ function showResults(calc: CSCalculator) {
 }
 
 /** The Section submenu (acts on the active cross-section project) and the state of its dialogs */
-export function useCsSectionMenu(getCalculator: () => CSCalculator | null) {
+export function useFileMenuActions(getCalculator: () => CSCalculator | null) {
 	const dialogs: CsSectionDialogsState = shallowReactive({
 		calculator: null,
 		isNewConfirmOpen: false,

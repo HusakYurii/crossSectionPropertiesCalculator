@@ -34,8 +34,8 @@ const onKeydown = useModalKeyboard({ onCancel: closeInfoPanel });
 			<div v-if="isVisible" class="info-backdrop" @click="closeInfoPanel" />
 		</Transition>
 		<Transition name="info-panel">
-			<aside v-if="isVisible" ref="panelElRef" class="info-panel" role="dialog" aria-modal="true"
-				tabindex="-1" @keydown="onKeydown">
+			<aside v-if="isVisible" ref="panelElRef" class="info-panel" role="dialog" aria-modal="true" tabindex="-1"
+				@keydown="onKeydown">
 				<button type="button" class="info-panel__close" aria-label="Close" @click="closeInfoPanel">✕</button>
 				<slot />
 			</aside>
@@ -100,7 +100,7 @@ const onKeydown = useModalKeyboard({ onCancel: closeInfoPanel });
 
 .info-backdrop-enter-active,
 .info-backdrop-leave-active {
-	transition: opacity 600ms ease;
+	transition: opacity 500ms ease;
 }
 
 .info-backdrop-enter-from,
@@ -110,7 +110,7 @@ const onKeydown = useModalKeyboard({ onCancel: closeInfoPanel });
 
 .info-panel-enter-active,
 .info-panel-leave-active {
-	transition: transform 600ms ease;
+	transition: transform 500ms ease;
 }
 
 .info-panel-enter-from,

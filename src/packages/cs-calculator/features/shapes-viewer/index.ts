@@ -1,1 +1,1 @@
-export { default as View } from './View.vue';
+export { default as ShapesViewer } from './ShapesViewer.vue';

@@ -27,7 +27,7 @@ export type AppStateData = {
 	csCalculatorProjects: Record<UID, { name: string; project: ProjectFile }>;
 };
 
-export type AppStateDeps = {
+export type AppStateDependencies = {
 	/** the package's createCSCalculator; injected so the state needs no package code to run */
 	createCalculator: (options: { id: string; name: string; project?: ProjectFile }) => CSCalculator;
 	history: Pick<AppHistory, 'register' | 'setActiveTab'>;

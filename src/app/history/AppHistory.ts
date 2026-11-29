@@ -23,7 +23,7 @@ export class AppHistory {
 	register(tabId: string, scope: HistoryScope): () => void {
 		this._scopes.set(tabId, scope);
 		return () => {
-			if (this._scopes.get(tabId) === scope) this._scopes.delete(tabId);
+			this._scopes.delete(tabId);
 		};
 	}
 

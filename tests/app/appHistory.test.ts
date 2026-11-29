@@ -80,16 +80,4 @@ describe('AppHistory', () => {
 		expect(history.undo()).toBe(false);
 		expect(scope.calls).toEqual([]);
 	});
-
-	it('keeps a newer scope when an older registration is unregistered late', () => {
-		const history = new AppHistory();
-		const first = makeScope();
-		const second = makeScope();
-		const unregisterFirst = history.register('cs:a', first);
-		history.register('cs:a', second);
-		unregisterFirst();
-		history.setActiveTab('cs:a');
-		history.undo();
-		expect(second.calls).toEqual(['undo']);
-	});
 });

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, provide, readonly, ref } from 'vue';
-import TopPanel from './top-bar/TopPanel.vue';
+import TopPanel from './features/top-bar/TopPanel.vue';
+import HelpMenu from './features/top-bar/HelpMenu.vue';
 import AppTabs from './AppTabs.vue';
-import { CsWorkspace } from '@packages-cs-calculator/index';
+import { CsTopPanel, CSCalculatorWorkspace } from '@packages-cs-calculator/index';
 import { DiagramWorkspace } from '@packages-diagram-loads/index';
 import { APP_INFO_PANEL_API_KEY } from '@/shared/types/appInfoPanelAPI';
 import type { AppInfoPanelAPI } from '@/shared/types/appInfoPanelAPI';
@@ -46,11 +47,22 @@ onUnmounted(() => nativeHotKeysService.deactivate());
 
 <template>
 	<div class="app">
-		<TopPanel :inert="shouldInert" />
+		<!-- keyed by the instance: a tab switch gets fresh menus, with no state or handlers of the previous calculator -->
+		<CsTopPanel v-if="activeCalculator" :key="activeCalculator.id" :calculator="activeCalculator"
+			:inert="shouldInert">
+			<template #help>
+				<HelpMenu />
+			</template>
+		</CsTopPanel>
+		<TopPanel v-else :inert="shouldInert">
+			<template #help>
+				<HelpMenu />
+			</template>
+		</TopPanel>
 
-		<DiagramWorkspace v-if="appState.session.activeTabID === DIAGRAM_TAB" v-model:panel-width="diagramPanelWidth" :items="diagramItems"
-			@open="state.openCsTab" @create="state.createCsProject($event)" />
-		<CsWorkspace v-else-if="activeCalculator" :key="activeCalculator.id" :calculator="activeCalculator" />
+		<DiagramWorkspace v-if="appState.session.activeTabID === DIAGRAM_TAB" v-model:panel-width="diagramPanelWidth"
+			:items="diagramItems" @open="state.openCsTab" @create="state.createCsProject($event)" />
+		<CSCalculatorWorkspace v-else-if="activeCalculator" :key="activeCalculator.id" :calculator="activeCalculator" />
 
 		<AppTabs />
 

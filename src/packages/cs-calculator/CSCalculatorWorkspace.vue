@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { StandardShapesModalEditor } from '@packages-cs-calculator/features/standard-shapes-modal-editor';
 import { ShapesList } from '@packages-cs-calculator/features/shapes-list';
-import { View } from '@packages-cs-calculator/features/shapes-viewer';
+import { ShapesViewer } from '@packages-cs-calculator/features/shapes-viewer';
 import { copySelectedShape, duplicateSelectedShape, pasteShape } from '@packages-cs-calculator/store/shapeClipboard';
 import { provideCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
 import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
@@ -43,7 +43,7 @@ const shouldInert = computed(() => (appInfoPanelAPI.infoPanelState.topic !== nul
 
 		<div class="panel-slot panel-slot--middle">
 			<div class="panel-section panel-section--canvas">
-				<View class="panel-content" />
+				<ShapesViewer class="panel-content" />
 			</div>
 		</div>
 	</div>

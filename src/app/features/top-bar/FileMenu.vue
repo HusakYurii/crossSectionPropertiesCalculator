@@ -1,28 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { toast } from 'vue3-toastify';
 import MenuWithNestedDropDown from '@/shared/components/menu/MenuWithNestedDropDown.vue';
 import ConfirmModal from '@/shared/components/modals/ConfirmModal.vue';
 import ConfirmSaveFileModal from '@/shared/components/modals/ConfirmSaveFileModal.vue';
 import type { NestedMenuLevel } from '@/shared/components/menu/menu.types';
 import { fileUploader } from '@/shared/io/FileUploader';
-import { CS_IMPORT_ERRORS, CsSectionDialogs, useCsSectionMenu } from '@packages-cs-calculator/index';
+import { CS_IMPORT_ERRORS } from '@packages-cs-calculator/index';
 import { state } from '@/app/state/state';
 import { DEFAULT_APP_STATE_FILE_NAME, exportAppState } from '@/app/persistence/exportAppState';
 import { importAppState } from '@/app/persistence/importAppState';
 
-// the File menu works on the whole app project; the Section submenu only on the active cross-section project
+// the File menu works on the whole app project
 
 type FileAction = 'new' | 'import' | 'export';
-// 'section' only keys the parent item of the submenu, it is never dispatched
-type FileMenuValue = FileAction | 'section';
 
 const isNewConfirmOpen = ref(false);
 const isImportConfirmOpen = ref(false);
 const isExportOpen = ref(false);
 
-const activeCalculator = computed(() => state.getActiveCalculator());
-const section = useCsSectionMenu(() => state.getActiveCalculator());
 
 function createNewProject() {
 	state.replaceProject();
@@ -82,30 +78,25 @@ const ACTIONS_STRATEGIES: Record<FileAction, () => void> = {
 	},
 };
 
-// computed: the Section item follows the active tab
-const FILE_MENU = computed<NestedMenuLevel<FileMenuValue>>(() => ({
+const FILE_MENU: NestedMenuLevel<FileAction> = {
 	items: [
 		{ value: 'new', label: 'New Project' },
 		{ value: 'import', label: 'Import Project' },
 		{ value: 'export', label: 'Export Project' },
-		{ value: 'section', label: 'Section', disabled: !activeCalculator.value, children: section.level },
 	],
-	onSelect: (action) => {
-		if (action === 'section') return;
-		ACTIONS_STRATEGIES[action]();
-	},
-}));
+	onSelect: (action) => ACTIONS_STRATEGIES[action](),
+};
 </script>
 
 <template>
 	<MenuWithNestedDropDown title="File" :level="FILE_MENU" />
 	<ConfirmModal v-if="isNewConfirmOpen" title="New Project"
-		message="Start a new project? All sections, unsaved changes and the undo history will be lost." confirm-label="Create"
-		:on-confirm="onNewConfirm" :on-reject="() => (isNewConfirmOpen = false)" />
+		message="Start a new project? All sections, unsaved changes and the undo history will be lost."
+		confirm-label="Create" :on-confirm="onNewConfirm" :on-reject="() => (isNewConfirmOpen = false)" />
 	<ConfirmModal v-if="isImportConfirmOpen" title="Import Project"
 		message="Importing a project will replace the current one. All sections, unsaved changes and the undo history will be lost."
 		confirm-label="Import" :on-confirm="onImportConfirm" :on-reject="() => (isImportConfirmOpen = false)" />
 	<ConfirmSaveFileModal v-if="isExportOpen" title="Export Project" extension="json"
-		:initial-name="DEFAULT_APP_STATE_FILE_NAME" :on-confirm="onExportConfirm" :on-reject="() => (isExportOpen = false)" />
-	<CsSectionDialogs :dialogs="section.dialogs" />
+		:initial-name="DEFAULT_APP_STATE_FILE_NAME" :on-confirm="onExportConfirm"
+		:on-reject="() => (isExportOpen = false)" />
 </template>

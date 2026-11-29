@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { CrossSectionProperties } from '@packages-cs-calculator/types/sectionProperties';
-import iBeam from '@packages-cs-calculator/features/cs-menus/exampleProjects/i-beam-with-angles.json';
-import girder from '@packages-cs-calculator/features/cs-menus/exampleProjects/bolted-plate-girder.json';
-import skin from '@packages-cs-calculator/features/cs-menus/exampleProjects/stiffened-skin-panel.json';
+import iBeam from '@packages-cs-calculator/features/top-bar/exampleProjects/i-beam-with-angles.json';
+import girder from '@packages-cs-calculator/features/top-bar/exampleProjects/bolted-plate-girder.json';
+import skin from '@packages-cs-calculator/features/top-bar/exampleProjects/stiffened-skin-panel.json';
 import { expectPropertiesClose, golden, solveComposite } from './helpers';
 
 const EXAMPLES = { 'i-beam-with-angles': iBeam, 'bolted-plate-girder': girder, 'stiffened-skin-panel': skin };

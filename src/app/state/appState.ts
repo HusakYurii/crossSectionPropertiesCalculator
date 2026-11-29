@@ -1,12 +1,12 @@
 import { reactive } from 'vue';
 import type { CSCalculator, ProjectFile } from '@packages-cs-calculator/index';
 import { createUid } from '@/shared/utils/createUid';
-import type { AppStateData, AppStateDeps, AppState, UID } from './appState.types';
+import type { AppStateData, AppStateDependencies, AppState, UID } from './appState.types';
 
 export const DIAGRAM_TAB: UID = 'diagram';
 
 /** The app project in memory: the session (open tabs, active tab), the diagram project and the cross-section projects */
-export function createAppState(deps: AppStateDeps) {
+export function createAppState(dependencies: AppStateDependencies) {
 	// cast: the instances are already reactive or markRaw inside, their types must not be unwrapped a second time
 	const state = reactive({
 		session: {
@@ -18,11 +18,11 @@ export function createAppState(deps: AppStateDeps) {
 	}) as AppState;
 	const unregisterHistory = new Map<UID, () => void>();
 
-	deps.history.setActiveTab(state.session.activeTabID);
+	dependencies.history.setActiveTab(state.session.activeTabID);
 
 	function setActiveTab(id: UID) {
 		state.session.activeTabID = id;
-		deps.history.setActiveTab(id);
+		dependencies.history.setActiveTab(id);
 	}
 
 	function openCsTab(id: UID) {
@@ -43,10 +43,10 @@ export function createAppState(deps: AppStateDeps) {
 	}
 
 	function createCsProject(name: string, project?: ProjectFile, id: UID = createUid()): CSCalculator {
-		state.csCalculatorProjects[id] = deps.createCalculator({ id, name, project });
+		state.csCalculatorProjects[id] = dependencies.createCalculator({ id, name, project });
 		// read back through the reactive record: its `name` is reactive
 		const calculator = state.csCalculatorProjects[id];
-		unregisterHistory.set(id, deps.history.register(id, calculator.history));
+		unregisterHistory.set(id, dependencies.history.register(id, calculator.history));
 		openCsTab(id);
 		return calculator;
 	}
@@ -60,7 +60,7 @@ export function createAppState(deps: AppStateDeps) {
 	function replaceProject(data?: AppStateData) {
 		// build first: a bad section must not leave a half-loaded project
 		const created = Object.entries(data?.csCalculatorProjects ?? {}).map(
-			([id, { name, project }]) => [id, deps.createCalculator({ id, name, project })] as const,
+			([id, { name, project }]) => [id, dependencies.createCalculator({ id, name, project })] as const,
 		);
 		for (const id of Object.keys(state.csCalculatorProjects)) {
 			unregisterHistory.get(id)?.();
@@ -72,7 +72,7 @@ export function createAppState(deps: AppStateDeps) {
 		setActiveTab(DIAGRAM_TAB);
 		for (const [id, calculator] of created) {
 			state.csCalculatorProjects[id] = calculator;
-			unregisterHistory.set(id, deps.history.register(id, state.csCalculatorProjects[id].history));
+			unregisterHistory.set(id, dependencies.history.register(id, state.csCalculatorProjects[id].history));
 		}
 	}
 
