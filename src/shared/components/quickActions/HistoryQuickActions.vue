@@ -15,6 +15,6 @@ defineEmits<{
 </script>
 
 <template>
-	<QuickActionButton label="Undo" :icon="undoIconRaw" tooltip-side="bottom" :disabled="!canUndo" @click="$emit('undo')" />
-	<QuickActionButton label="Redo" :icon="redoIconRaw" tooltip-side="bottom" :disabled="!canRedo" @click="$emit('redo')" />
+	<QuickActionButton label="Undo" :icon="undoIconRaw" :disabled="!canUndo" @click="$emit('undo')" />
+	<QuickActionButton label="Redo" :icon="redoIconRaw" :disabled="!canRedo" @click="$emit('redo')" />
 </template>

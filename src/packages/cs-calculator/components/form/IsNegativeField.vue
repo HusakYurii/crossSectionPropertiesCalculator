@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import StyledSelectWrapper from './StyledSelectWrapper.vue';
+import StyledSelectWrapper from '@/shared/components/form/StyledSelectWrapper.vue';
 
 const model = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ info: [] }>();

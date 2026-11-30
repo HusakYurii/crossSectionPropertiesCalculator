@@ -1,5 +1,6 @@
 import { setCssPxRatio } from "./drawUtils";
-import type { CanvasSize, CanvasTransformState } from "./Canvas.types";
+import type { CanvasSize } from "@/shared/services/canvas/canvas.types";
+import type { CanvasTransformState } from "./Canvas.types";
 
 const DEFAULT_CANVAS_STATE: CanvasTransformState = {
 	zoom: 1,

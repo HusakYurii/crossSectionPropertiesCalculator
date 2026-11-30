@@ -19,7 +19,7 @@
   --color-surface-top: #f0f0f0;
   /* Chrome: assets, modals, menus, the buttons over the canvas */
   --color-surface-chrome: #f0f1f4;
-  /* Main workspace and the inputs that sit on it */
+  /* Main workspace and the inputs that sit on it; the canvases read it from shared/styles/canvasColors.ts, keep the two in step */
   --color-surface-canvas: #fafbfc;
 
   /* ---- Text and borders ---- */

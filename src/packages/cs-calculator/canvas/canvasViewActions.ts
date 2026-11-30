@@ -1,5 +1,5 @@
-import type { CanvasScene } from '@packages-cs-calculator/canvas';
-import type { CanvasViewActions } from './canvasViewActions.types';
+import type { CanvasViewActions } from '@/shared/components/quickActions';
+import type { CanvasScene } from './core/CanvasScene';
 
 
 /** the view actions of a canvas: center and reset zoom come from its scene, fit to screen is the canvas's own */

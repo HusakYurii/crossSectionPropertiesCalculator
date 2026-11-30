@@ -16,9 +16,10 @@ import {
 	MainAxis,
 	ScaleBar,
 	createBeamView,
+	createCanvasViewActions,
 	type BeamViewDeps,
 } from '@packages-cs-calculator/canvas';
-import { QuickActionsBar, QuickActionsDivider, ViewQuickActions, SnapControl, createCanvasViewActions } from '@packages-cs-calculator/components/quickActions';
+import { QuickActionsBar, QuickActionsDivider, ViewQuickActions, SnapControl } from '@/shared/components/quickActions';
 import HatchingToggle from './quickActions/HatchingToggle.vue';
 import QuickSolverActions from './quickActions/QuickSolverActions.vue';
 import ObjectSnapActions from './quickActions/ObjectSnapActions.vue';
@@ -383,7 +384,7 @@ onUnmounted(() => {
 			<QuickActionsDivider />
 			<QuickSolverActions :toggles="quickSolver.toggles" @toggle="quickSolver.toggle" />
 		</QuickActionsBar>
-		<div class="canvas" ref="canvasWrapperRef">
+		<div class="canvas-wrapper" ref="canvasWrapperRef">
 			<canvas ref="canvasRef"></canvas>
 			<input v-if="editing" :ref="labelEditor.editorInputRef" v-model="editText" type="text" inputmode="decimal"
 				class="dimension-editor" :class="`dimension-editor--${editing.label.axis}`"
@@ -405,7 +406,7 @@ onUnmounted(() => {
 }
 
 /* the area the canvas fills; no border or padding, because the canvas is sized from its border box */
-.canvas {
+.canvas-wrapper {
 	position: relative;
 	flex: 1;
 	min-height: 0;

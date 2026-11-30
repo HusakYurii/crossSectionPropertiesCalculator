@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import centerIconRaw from '@packages-cs-calculator/assets/icons/center.svg?raw';
-import resetZoomIconRaw from '@packages-cs-calculator/assets/icons/reset-zoom.svg?raw';
-import fitScreenIconRaw from '@packages-cs-calculator/assets/icons/fit-screen.svg?raw';
+import centerIconRaw from '@/shared/assets/icons/center.svg?raw';
+import resetZoomIconRaw from '@/shared/assets/icons/reset-zoom.svg?raw';
+import fitScreenIconRaw from '@/shared/assets/icons/fit-screen.svg?raw';
 import QuickActionButton from './QuickActionButton.vue';
-import type { CanvasViewActions } from './canvasViewActions.types';
+import type { CanvasViewActions } from './ViewQuickActions.types';
 
 const props = defineProps<{
 	actions: CanvasViewActions;
@@ -19,5 +19,5 @@ const QUICK_ACTIONS = [
 
 <template>
 	<QuickActionButton v-for="action in QUICK_ACTIONS" :key="action.id" :label="action.label" :icon="action.icon"
-		tooltip-side="bottom" @click="action.run" />
+		@click="action.run" />
 </template>

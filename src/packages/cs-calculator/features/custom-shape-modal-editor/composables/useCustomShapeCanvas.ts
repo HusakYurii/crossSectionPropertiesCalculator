@@ -7,6 +7,7 @@ import {
 	ScaleBar,
 	MeshView,
 	PropertyOverlays,
+	createCanvasViewActions,
 	type CanvasSize,
 	type DrawableTarget,
 } from '@packages-cs-calculator/canvas';
@@ -18,7 +19,6 @@ import type { CrossSectionProperties } from '@packages-cs-calculator/types/secti
 import type { Triangle } from '@packages-cs-calculator/types/mesh';
 import { PolygonDrawTarget } from '../editor/PolygonDrawTarget';
 import { PolygonEditor } from '../editor/PolygonEditor';
-import { createCanvasViewActions } from '@packages-cs-calculator/components/quickActions';
 
 type CustomShapeCanvasProps = {
 	canvasRef: Ref<HTMLCanvasElement | null>;

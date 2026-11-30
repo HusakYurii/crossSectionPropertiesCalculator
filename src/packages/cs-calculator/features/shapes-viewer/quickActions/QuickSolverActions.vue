@@ -4,7 +4,7 @@ import principalAxesIconRaw from '../assets/principal-axes.svg?raw';
 import gyrationIconRaw from '../assets/gyration.svg?raw';
 import overlaysLayersIconRaw from '../assets/overlays-layers.svg?raw';
 import type { QuickSolverToggleKey, QuickSolverToggles } from '@packages-cs-calculator/store/viewToggles.types';
-import QuickToggleDropdown from '@packages-cs-calculator/components/quickActions/QuickToggleDropdown.vue';
+import { QuickToggleDropdown, toToggleOptions } from '@/shared/components/quickActions';
 
 defineProps<{
 	toggles: QuickSolverToggles;
@@ -20,8 +20,7 @@ const SOLVER_ACTION_CONFIG: Record<QuickSolverToggleKey, { label: string; icon: 
 	principalAxes: { label: 'Principal axes', icon: principalAxesIconRaw },
 	gyration: { label: 'Radius of gyration', icon: gyrationIconRaw },
 };
-const SOLVER_ACTIONS = (Object.keys(SOLVER_ACTION_CONFIG) as QuickSolverToggleKey[])
-	.map((key) => ({ key, ...SOLVER_ACTION_CONFIG[key] }));
+const SOLVER_ACTIONS = toToggleOptions(SOLVER_ACTION_CONFIG);
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 import type { Sizes, Point, BoundingBox } from '@packages-cs-calculator/types/geometry';
 import type { Service } from '@/shared/types/service';
 import type { CanvasTransformState } from "../core/Canvas.types";
-import type { InputService } from "./InputService";
+import type { InputService } from "@/shared/services/canvas/InputService";
 import { MOUSE_BUTTON } from '../canvasInteraction';
 
 type CanvasTransformServiceProps = {

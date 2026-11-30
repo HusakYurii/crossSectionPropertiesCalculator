@@ -4,6 +4,7 @@ import PromptNameModal from '@/shared/components/modals/PromptNameModal.vue';
 import { useEditorPanelsResize, RESIZE_TARGETS } from '@/shared/composables/useEditorPanelsResize';
 import { useAppInfoPanelAPI } from '@/shared/composables/useAppInfoPanelAPI';
 import { nextNumberedName } from '@/shared/utils/numberedName';
+import FreeBodyDiagramViewer from './features/free-body-diagram-viewer/FreeBodyDiagramViewer.vue';
 
 const props = defineProps<{
 	/** the cross-section sub-projects of the app project */
@@ -30,50 +31,35 @@ function onCreateConfirm(name: string) {
 </script>
 
 <template>
-	<div class="diagram-workspace" :inert="(appInfoPanelAPI.infoPanelState.topic !== null)">
-		<div class="diagram-canvas">
-			<span class="diagram-canvas__hint">3D diagram &amp; loads — coming soon</span>
-		</div>
+	<div class="free-body-diagram-workspace" :inert="(appInfoPanelAPI.infoPanelState.topic !== null)">
+		<FreeBodyDiagramViewer />
 
-		<div class="panel-slot" :style="{ width: `${rightWidth}px` }">
+		<!-- <div class="panel-slot" :style="{ width: `${rightWidth}px` }">
 			<div class="resize-handle resize-handle--vertical resize-handle--west" aria-hidden="true"
 				@mousedown="startResize(RESIZE_TARGETS.RIGHT, $event)" />
 			<aside class="cs-panel">
 				<h2 class="cs-panel__title">Cross-sections</h2>
 				<ul v-if="items.length > 0" class="cs-panel__list">
 					<li v-for="item in items" :key="item.id">
-						<button type="button" class="cs-panel__item" @click="emit('open', item.id)">{{ item.name }}</button>
+						<button type="button" class="cs-panel__item" @click="emit('open', item.id)">{{ item.name
+						}}</button>
 					</li>
 				</ul>
 				<p v-else class="cs-panel__empty">No cross-sections yet.</p>
-				<button type="button" class="cs-panel__new" @click="isCreateModalOpen = true">+ New cross-section</button>
+				<button type="button" class="cs-panel__new" @click="isCreateModalOpen = true">+ New
+					cross-section</button>
 			</aside>
-		</div>
+		</div> -->
 	</div>
 	<PromptNameModal v-if="isCreateModalOpen" title="New Cross-section" label="Name" :initial-name="defaultName"
 		:on-confirm="onCreateConfirm" :on-reject="() => (isCreateModalOpen = false)" />
 </template>
 
 <style scoped>
-.diagram-workspace {
+.free-body-diagram-workspace {
 	display: flex;
 	flex: 1;
 	min-height: 0;
-}
-
-.diagram-canvas {
-	flex: 1;
-	min-width: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: var(--color-surface-canvas);
-}
-
-.diagram-canvas__hint {
-	font-size: 13px;
-	opacity: 0.5;
-	user-select: none;
 }
 
 .panel-slot {

@@ -1,10 +1,10 @@
 import type { Sizes } from '@packages-cs-calculator/types/geometry';
 import type { Service } from '@/shared/types/service';
 import { CanvasTransformService } from "../services/CanvasTransformService";
-import { InputService } from "../services/InputService";
-import { ResizeService } from "../services/ResizeService";
+import { InputService } from "@/shared/services/canvas/InputService";
+import { ResizeService } from "@/shared/services/canvas/ResizeService";
 import { Canvas } from "./Canvas";
-import type { CanvasSize } from "./Canvas.types";
+import type { CanvasSize } from "@/shared/services/canvas/canvas.types";
 
 type CanvasSceneProps = {
 	canvasEl: HTMLCanvasElement;

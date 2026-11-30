@@ -1,3 +1,5 @@
+import { CANVAS_COLORS } from '@/shared/styles/canvasColors';
+
 /** The text on every canvas. */
 export const CANVAS_FONT = {
 	/**
@@ -92,7 +94,7 @@ export const DIMENSION_STYLE = {
 	LABEL_PADDING: 6,
 	MIN_ARROW_SPAN: 40,
 	/** the canvas background (--color-surface-canvas), so the box that sits on the line leaves no visible edge */
-	LABEL_BACKGROUND: '#fafbfc',
+	LABEL_BACKGROUND: CANVAS_COLORS.BACKGROUND,
 	/** dash and gap length of the connector line, the default of every BaseDimensions */
 	DASH_SIZE: 6,
 } as const;
@@ -163,8 +165,8 @@ export const GRID_STYLE = {
 	/** which lines are major (thicker/darker) follows from the spacing, see getGridSpacing */
 	MINOR_LINE_WIDTH: 1.5,
 	MAJOR_LINE_WIDTH: 2.5,
-	MINOR_COLOR: '#e2e2e2',
-	MAJOR_COLOR: '#c8c8c8',
+	MINOR_COLOR: CANVAS_COLORS.GRID_MINOR,
+	MAJOR_COLOR: CANVAS_COLORS.GRID_MAJOR,
 } as const;
 
 /** The scale bar in the bottom-right corner of every canvas. Sizes are in CSS px. */

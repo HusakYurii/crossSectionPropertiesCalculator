@@ -1,5 +1,7 @@
 <script setup lang="ts" generic="K extends string">
 import { onUnmounted, ref, useId, watch } from 'vue';
+import '@/shared/styles/quickActionTooltip.css';
+import QuickActionIcon from './QuickActionIcon.vue';
 
 const props = defineProps<{
 	/** used for the tooltip and the aria-label of the trigger */
@@ -70,17 +72,17 @@ onUnmounted(removeListeners);
 
 <template>
 	<div ref="rootRef" class="quick-toggle-dropdown" @focusout="onFocusOut">
-		<button ref="triggerRef" type="button" class="quick-toggle-dropdown__trigger"
+		<button ref="triggerRef" type="button" class="quick-toggle-dropdown__trigger qa-tooltip qa-tooltip--bottom"
 			:class="{ 'is-active': isAnyOn(), 'is-open': open }" :data-tooltip="label" :aria-label="label"
 			:aria-expanded="open" :aria-controls="open ? listId : undefined" @click="open = !open">
-			<span class="quick-toggle-dropdown__icon" v-html="icon"></span>
+			<QuickActionIcon class="quick-toggle-dropdown__trigger-icon" :icon="icon" />
 			<span class="quick-toggle-dropdown__chevron"></span>
 		</button>
 		<ul v-if="open" :id="listId" class="quick-toggle-dropdown__list">
 			<li v-for="action in options" :key="action.key">
 				<button type="button" class="quick-toggle-dropdown__option" :class="{ 'is-checked': toggles[action.key] }"
 					:aria-pressed="toggles[action.key]" @click="emit('toggle', action.key)">
-					<span class="quick-toggle-dropdown__icon" v-html="action.icon"></span>
+					<QuickActionIcon :icon="action.icon" />
 					<span>{{ action.label }}</span>
 				</button>
 			</li>
@@ -120,15 +122,8 @@ onUnmounted(removeListeners);
 	background: var(--color-fill-active);
 }
 
-.quick-toggle-dropdown__icon {
-	display: block;
-	flex: none;
-	width: 16px;
-	height: 16px;
-}
-
 /* the icon is centered in a 24 px inner cell (26 px with the border), like the other buttons of the bar */
-.quick-toggle-dropdown__trigger > .quick-toggle-dropdown__icon {
+.quick-toggle-dropdown__trigger-icon {
 	box-sizing: content-box;
 	padding: 0 4px;
 }
@@ -154,32 +149,11 @@ onUnmounted(removeListeners);
 	transform: translateY(-70%) rotate(45deg);
 }
 
-/* the tooltip, drawn like the one of QuickActionButton (bottom side); not shown while the list is open,
+/* the shared tooltip (quickActionTooltip.css) is not shown while the list is open,
    since the list drops down where the tooltip would be */
-.quick-toggle-dropdown__trigger::after {
-	content: attr(data-tooltip);
-	position: absolute;
-	top: calc(100% + 6px);
-	left: 50%;
-	z-index: 2;
-	padding: 4px 8px;
-	border: 1px solid var(--color-border-subtle);
-	background: var(--color-surface-chrome);
-	box-shadow: 0 2px 6px var(--color-shadow);
-	color: var(--color-text);
-	font-size: 12px;
-	white-space: nowrap;
-	pointer-events: none;
+.quick-toggle-dropdown__trigger.is-open::after {
 	opacity: 0;
-	transform: translateX(-50%);
-	/* leaving is instant, so a tooltip never lingers over the canvas */
-	transition: opacity 0.08s ease 0s;
-}
-
-.quick-toggle-dropdown__trigger:not(.is-open):is(:hover, :focus-visible)::after {
-	opacity: 1;
-	/* the 100 ms wait before it shows, so moving the mouse across the bar does not flash it */
-	transition-delay: 0.1s;
+	transition-delay: 0s;
 }
 
 /* chevron flips while the list is open */
@@ -238,22 +212,5 @@ onUnmounted(removeListeners);
 
 .quick-toggle-dropdown__option.is-checked:is(:hover, :focus-visible) {
 	background: var(--color-accent-selected-hover);
-}
-
-.quick-toggle-dropdown__icon :deep(svg) {
-	display: block;
-	width: 100%;
-	height: 100%;
-}
-
-.quick-toggle-dropdown__icon :deep(path:not(.icon-fill)),
-.quick-toggle-dropdown__icon :deep(circle) {
-	stroke: currentColor;
-}
-
-/* the filled parts of an icon follow the text color like the strokes do, and have no outline of their own */
-.quick-toggle-dropdown__icon :deep(.icon-fill) {
-	fill: currentColor;
-	stroke: none;
 }
 </style>

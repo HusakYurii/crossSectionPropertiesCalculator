@@ -1,19 +1,18 @@
-import type { Sizes } from '@packages-cs-calculator/types/geometry';
 import type { Service } from '@/shared/types/service';
-import type { CanvasSize } from '../core/Canvas.types';
+import type { CanvasSize, MinCanvasSize } from './canvas.types';
 
 export type ResizeCallback = (size: CanvasSize) => void;
 
 type ResizeServiceProps = {
 	wrapper: HTMLElement;
-	minSize: Sizes;
+	minSize: MinCanvasSize;
 	onResize: ResizeCallback;
 };
 
 export function computeCanvasSize(
 	wrapperWidth: number,
 	wrapperHeight: number,
-	minSize: Sizes,
+	minSize: MinCanvasSize,
 	devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2),
 ): CanvasSize {
 	const displayWidth = wrapperWidth;
@@ -41,7 +40,7 @@ export function computeCanvasSize(
 
 export class ResizeService implements Service {
 	private _wrapper: HTMLElement;
-	private _minSize: Sizes;
+	private _minSize: MinCanvasSize;
 	private _onResize: ResizeCallback;
 	private _observer: ResizeObserver | null = null;
 	private _size: CanvasSize = {

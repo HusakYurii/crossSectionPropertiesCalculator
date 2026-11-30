@@ -28,11 +28,14 @@ const isInert = computed(() => (appInfoPanelAPI.infoPanelState.topic !== null) |
 <template>
 	<nav class="app-tabs" aria-label="Workspaces" :inert="isInert">
 		<div class="app-tab" :class="{ 'app-tab--active': appState.session.activeTabID === DIAGRAM_TAB }">
-			<button type="button" class="app-tab__label" @click="state.setActiveTab(DIAGRAM_TAB)">Diagram &amp; Loads</button>
+			<button type="button" class="app-tab__label" @click="state.setActiveTab(DIAGRAM_TAB)">Free Body
+				Diagram</button>
 		</div>
-		<div v-for="tab in csTabs" :key="tab.id" class="app-tab" :class="{ 'app-tab--active': appState.session.activeTabID === tab.id }">
+		<div v-for="tab in csTabs" :key="tab.id" class="app-tab"
+			:class="{ 'app-tab--active': appState.session.activeTabID === tab.id }">
 			<button type="button" class="app-tab__label" @click="state.openCsTab(tab.id)">{{ tab.name }}</button>
-			<button type="button" class="app-tab__close" :aria-label="`Close ${tab.name}`" @click="state.closeCsTab(tab.id)">✕</button>
+			<button type="button" class="app-tab__close" :aria-label="`Close ${tab.name}`"
+				@click="state.closeCsTab(tab.id)">✕</button>
 		</div>
 	</nav>
 </template>

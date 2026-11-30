@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { SHAPE_TYPES } from '@packages-cs-calculator/shapes/types/common.types';
 import type { CustomShapeGeometry } from '@packages-cs-calculator/shapes/types/CustomShape.types';
 import type { Point } from '@packages-cs-calculator/types/geometry';
-import { SnapControl, QuickActionsBar, QuickActionsDivider, ViewQuickActions, HistoryQuickActions } from '@packages-cs-calculator/components/quickActions';
+import { SnapControl, QuickActionsBar, QuickActionsDivider, ViewQuickActions, HistoryQuickActions } from '@/shared/components/quickActions';
 import { useSnapControl } from '@packages-cs-calculator/store/composables/useSnapControl';
 import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
 import { useAppInfoPanelAPI } from '@/shared/composables/useAppInfoPanelAPI';
