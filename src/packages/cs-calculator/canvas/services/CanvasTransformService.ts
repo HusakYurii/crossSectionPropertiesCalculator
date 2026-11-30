@@ -2,7 +2,7 @@ import type { Sizes, Point, BoundingBox } from '@packages-cs-calculator/types/ge
 import type { Service } from '@/shared/types/service';
 import type { CanvasTransformState } from "../core/Canvas.types";
 import type { InputService } from "@/shared/services/canvas/InputService";
-import { MOUSE_BUTTON } from '../canvasInteraction';
+import { MOUSE_BUTTON } from '../constants/canvasInteraction';
 
 type CanvasTransformServiceProps = {
 	canvas: HTMLCanvasElement;

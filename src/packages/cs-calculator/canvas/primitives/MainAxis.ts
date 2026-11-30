@@ -1,7 +1,7 @@
 import type { DrawTarget } from '../core/DrawTargetsCollection.types';
 import type { Point } from "@packages-cs-calculator/types/geometry";
 import { PIVOT, cssPxToWorld, drawUprightText, getScaledSize } from "../core/drawUtils";
-import { AXIS_STYLE } from '../canvasStyle';
+import { AXIS_STYLE } from '../constants/canvasStyle';
 
 export type MainAxisOptions = {
 	/** write X and Y near the edges of the canvas, on their axes; off when left out */

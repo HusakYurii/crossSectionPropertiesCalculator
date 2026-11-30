@@ -11,8 +11,8 @@ import {
 	type CanvasSize,
 	type DrawableTarget,
 } from '@packages-cs-calculator/canvas';
-import { CURSOR } from '@packages-cs-calculator/canvas/canvasInteraction';
-import { AXIS_STYLE, CANVAS_FONT } from '@packages-cs-calculator/canvas/canvasStyle';
+import { CURSOR } from '@packages-cs-calculator/canvas/constants/canvasInteraction';
+import { AXIS_STYLE, CANVAS_FONT } from '@packages-cs-calculator/canvas/constants/canvasStyle';
 import { CUSTOM_SHAPE_EDITOR_VIEW } from '../constants';
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import type { CrossSectionProperties } from '@packages-cs-calculator/types/sectionProperties';

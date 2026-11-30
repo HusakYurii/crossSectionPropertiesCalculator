@@ -2,7 +2,7 @@ import type { BoundingBox } from "@packages-cs-calculator/types/geometry";
 import type { DrawableTarget } from "../core/DrawTargetsCollection.types";
 import { drawArrowHead, getScaledSize } from "../core/drawUtils";
 import type { DimensionGeometry } from './BaseDimensions.types';
-import { DIMENSION_STYLE } from '../canvasStyle';
+import { DIMENSION_STYLE } from '../constants/canvasStyle';
 
 /**
  * How a dimension looks. Sizes are in screen pixels and are scaled by the current zoom when drawn,

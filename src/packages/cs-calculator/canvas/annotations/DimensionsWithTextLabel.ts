@@ -6,7 +6,7 @@ import {
 	getScaledSize,
 	measureUprightTextBox,
 } from "../core/drawUtils";
-import { CANVAS_FONT, EDITABLE_DIMENSION_STYLE } from '../canvasStyle';
+import { CANVAS_FONT, EDITABLE_DIMENSION_STYLE } from '../constants/canvasStyle';
 import { BaseDimensions } from "./BaseDimensions";
 import type { DimensionGeometry } from "./BaseDimensions.types";
 import type { ArrowAxis, DimensionSource } from "./DimensionsWithTextLabel.types";

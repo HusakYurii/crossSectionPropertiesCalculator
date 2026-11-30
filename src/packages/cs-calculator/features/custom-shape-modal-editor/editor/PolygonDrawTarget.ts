@@ -1,6 +1,6 @@
 import type { Point } from "@packages-cs-calculator/types/geometry";
 import { PIVOT, drawUprightText, getScaledSize, type DrawableTarget } from "@packages-cs-calculator/canvas";
-import { CANVAS_FONT } from '@packages-cs-calculator/canvas/canvasStyle';
+import { CANVAS_FONT } from '@packages-cs-calculator/canvas/constants/canvasStyle';
 import { POLYGON_EDITOR_STYLE } from '../constants';
 
 /**

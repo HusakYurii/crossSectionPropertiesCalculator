@@ -2,7 +2,7 @@ import type { Point } from "@packages-cs-calculator/types/geometry";
 import { radToDeg } from "@packages-cs-calculator/math/anglesMath";
 import type { DrawableTarget } from "../core/DrawTargetsCollection.types";
 import { drawUprightText, getScaledSize } from "../core/drawUtils";
-import { AXIS_STYLE, PRINCIPAL_ANGLE_STYLE } from '../canvasStyle';
+import { AXIS_STYLE, PRINCIPAL_ANGLE_STYLE } from '../constants/canvasStyle';
 
 // a rotation smaller than this (0.01 degrees) has no arc to draw
 const MIN_ARC_ROTATION = 0.01 * Math.PI / 180;

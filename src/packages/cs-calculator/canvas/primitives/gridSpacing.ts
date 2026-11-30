@@ -1,4 +1,4 @@
-import { GRID } from '../canvasInteraction';
+import { GRID } from '../constants/canvasInteraction';
 
 export type GridSpacing = {
 	/** distance between two grid lines, in world units (mm) */

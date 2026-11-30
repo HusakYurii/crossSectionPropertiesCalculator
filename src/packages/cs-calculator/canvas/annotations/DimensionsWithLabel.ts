@@ -5,7 +5,7 @@ import {
 	getScaledSize,
 	measureUprightTextBox,
 } from "../core/drawUtils";
-import { CANVAS_FONT, DIMENSION_STYLE } from '../canvasStyle';
+import { CANVAS_FONT, DIMENSION_STYLE } from '../constants/canvasStyle';
 import { BaseDimensions } from "./BaseDimensions";
 import type { DimensionGeometry } from "./BaseDimensions.types";
 

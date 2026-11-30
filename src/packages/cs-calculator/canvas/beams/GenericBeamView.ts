@@ -6,7 +6,7 @@ import type { Geometry } from "@packages-cs-calculator/shapes/types/common.types
 import type { BeamViewData, BeamViewDeps, GenericBeamViewParams } from "./GenericBeamView.types";
 import { drawOriginCross, getScaledSize } from "../core/drawUtils";
 import { CrossHatch } from "../core/CrossHatch";
-import { BEAM_STYLE, ORIGIN_CROSS_STYLE } from '../canvasStyle';
+import { BEAM_STYLE, ORIGIN_CROSS_STYLE } from '../constants/canvasStyle';
 
 /**
  * lineWidth is in world units, so a fixed value gets thicker/thinner on screen

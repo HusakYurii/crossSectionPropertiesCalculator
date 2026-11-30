@@ -1,5 +1,5 @@
 import type { BoundingBox, Point } from "@packages-cs-calculator/types/geometry";
-import { BEAM_STYLE } from '../canvasStyle';
+import { BEAM_STYLE } from '../constants/canvasStyle';
 import { cssPxToWorld, getScaledSize } from "./drawUtils";
 
 export interface CrossHatchStyle {

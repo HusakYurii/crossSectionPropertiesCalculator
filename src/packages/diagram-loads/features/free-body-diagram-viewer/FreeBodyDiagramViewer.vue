@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
-import { AxesHelper, Box3, Vector3 } from 'three';
+import { Box3, Vector2, Vector3 } from 'three';
 import { QuickActionsBar, ViewQuickActions } from '@/shared/components/quickActions';
 import {
     ThreeScene,
     OrbitControlsService,
-    SceneLights,
     Grid3D,
+    AxesGizmo,
+    ScaleBar,
+    getCssPxPerUnitAt,
     createThreeViewActions,
 } from '@packages-diagram-loads/canvas';
 
@@ -15,13 +17,23 @@ const canvasWrapperRef = ref<HTMLDivElement | null>(null);
 
 let scene: ThreeScene | undefined;
 let orbitControls: OrbitControlsService | undefined;
-let lights: SceneLights | undefined;
+let grid: Grid3D | undefined;
+let axesGizmo: AxesGizmo | undefined;
+let scaleBar: ScaleBar | undefined;
+let unsubscribeZoomFollow: (() => void) | undefined;
 
 const fitToScreen = () => {
     if (!scene || !orbitControls) {
         return;
     }
-    orbitControls.fitToBounds(new Box3().setFromObject(scene.scene));
+    // the grid and the axes gizmo follow the zoom, so they are left out: fitting to them would zoom on every fit
+    const box = new Box3();
+    scene.scene.children.forEach((object) => {
+        if (object !== grid && object !== axesGizmo) {
+            box.expandByObject(object);
+        }
+    });
+    orbitControls.fitToBounds(box);
 };
 
 const viewActions = createThreeViewActions(() => orbitControls, fitToScreen);
@@ -33,7 +45,6 @@ onMounted(() => {
         cameraPosition: new Vector3(0, 5, 10),
     });
 
-    lights = new SceneLights({ scene: scene.scene, renderer: scene.renderer });
     orbitControls = new OrbitControlsService({
         camera: scene.camera,
         domElement: scene.domElement,
@@ -42,14 +53,37 @@ onMounted(() => {
     scene.addService(orbitControls);
 
     // @TODO replace with the diagram's own objects; until then these show the scene is alive
-    scene.scene.add(new Grid3D(), new AxesHelper(2));
+    grid = new Grid3D();
+    axesGizmo = new AxesGizmo();
+    scene.scene.add(grid, axesGizmo);
 
     scene.initialize();
+
+    scaleBar = new ScaleBar({ container: canvasWrapperRef.value! });
+
+    // the grid spacing and the scale bar follow the zoom at the orbit target, like on the cs-calculator canvas, and
+    // the axes gizmo keeps its size on screen. subscribed after initialize, which subscribes the orbit controls, so
+    // all of them see this frame's camera
+    const viewportSize = new Vector2();
+    unsubscribeZoomFollow = scene.onUpdate(() => {
+        if (!scene || !orbitControls) {
+            return;
+        }
+        const target = orbitControls.controls.target;
+        // the CSS size the renderer was given, not rounded like clientWidth/clientHeight
+        const { x: width, y: height } = scene.renderer.getSize(viewportSize);
+        const cssPxPerUnit = getCssPxPerUnitAt(scene.camera, target, height);
+        grid?.update(cssPxPerUnit, scene.renderer.getPixelRatio());
+        scaleBar?.update(cssPxPerUnit, width);
+        axesGizmo?.update(scene.camera, height);
+    });
 });
 
 onUnmounted(() => {
+    unsubscribeZoomFollow?.();
+    scaleBar?.dispose();
+    grid?.dispose();
     orbitControls?.dispose();
-    lights?.dispose();
     scene?.dispose();
 });
 </script>

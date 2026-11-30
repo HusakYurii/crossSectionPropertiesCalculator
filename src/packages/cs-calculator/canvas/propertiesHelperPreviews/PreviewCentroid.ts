@@ -1,7 +1,7 @@
 import type { Point } from "@packages-cs-calculator/types/geometry";
 import type { DrawableTarget } from "../core/DrawTargetsCollection.types";
 import { drawOriginCross } from "../core/drawUtils";
-import { CENTROID_STYLE } from '../canvasStyle';
+import { CENTROID_STYLE } from '../constants/canvasStyle';
 
 export type PreviewCentroidOptions = {
 	/** in screen px */

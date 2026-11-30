@@ -1,7 +1,7 @@
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import type { Service } from '@/shared/types/service';
 import type { CanvasTransformService, InputService } from "@packages-cs-calculator/canvas";
-import { CURSOR, MOUSE_BUTTON } from '@packages-cs-calculator/canvas/canvasInteraction';
+import { CURSOR, MOUSE_BUTTON } from '@packages-cs-calculator/canvas/constants/canvasInteraction';
 import { POLYGON_EDITOR_INTERACTION } from '../constants';
 import { lockAndSnap, snapPoint } from "@packages-cs-calculator/math/snap";
 import { roundTo } from "@packages-cs-calculator/math/round";

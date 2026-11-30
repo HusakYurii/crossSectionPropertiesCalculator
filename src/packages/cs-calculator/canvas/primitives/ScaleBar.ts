@@ -2,7 +2,7 @@ import type { Point } from '@packages-cs-calculator/types/geometry';
 import type { DrawTarget } from '../core/DrawTargetsCollection.types';
 import { getCssPxRatio } from "../core/drawUtils";
 import { getGridSpacing } from "./gridSpacing";
-import { CANVAS_FONT, SCALE_BAR_STYLE } from '../canvasStyle';
+import { CANVAS_FONT, SCALE_BAR_STYLE } from '../constants/canvasStyle';
 
 /**
  * Scale bar in the bottom-right corner, exactly one grid cell long and labelled with the cell size.

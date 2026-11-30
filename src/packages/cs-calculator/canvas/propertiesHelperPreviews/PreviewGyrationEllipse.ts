@@ -1,7 +1,7 @@
 import type { Point } from "@packages-cs-calculator/types/geometry";
 import type { DrawableTarget } from "../core/DrawTargetsCollection.types";
 import { getScaledSize } from "../core/drawUtils";
-import { GYRATION_STYLE } from '../canvasStyle';
+import { GYRATION_STYLE } from '../constants/canvasStyle';
 
 export type GyrationEllipseParams = {
 	/** semi-axis along the principal U axis, in world units */

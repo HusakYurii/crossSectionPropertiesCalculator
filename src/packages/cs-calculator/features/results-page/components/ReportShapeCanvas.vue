@@ -17,7 +17,7 @@ import { buildAnnotations } from '@packages-cs-calculator/shapes';
 import { degToRad } from '@packages-cs-calculator/math/anglesMath';
 import { getShapesBounds, renderStaticScene } from '../renderStaticScene';
 import { SHAPE_PREVIEW_FIT } from '@packages-cs-calculator/canvas/canvasFit';
-import { MESH_STYLE } from '@packages-cs-calculator/canvas/canvasStyle';
+import { MESH_STYLE } from '@packages-cs-calculator/canvas/constants/canvasStyle';
 
 const props = defineProps<{
 	uid: string;

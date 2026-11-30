@@ -2,7 +2,7 @@ import { degToRad } from "@packages-cs-calculator/math/anglesMath";
 import type { Point } from "@packages-cs-calculator/types/geometry";
 import type { CrossSectionProperties } from "@packages-cs-calculator/types/sectionProperties";
 import type { DrawableTarget } from "../core/DrawTargetsCollection.types";
-import { AXIS_STYLE } from '../canvasStyle';
+import { AXIS_STYLE } from '../constants/canvasStyle';
 import { PreviewAxis } from "./PreviewAxis";
 import { PreviewCentroid } from "./PreviewCentroid";
 import { PreviewGyrationEllipse } from "./PreviewGyrationEllipse";

@@ -10,6 +10,15 @@ type OrbitControlsServiceProps = {
 };
 
 const DAMPING_FACTOR = 0.05;
+/**
+ * how close and how far the camera may get to its target, in world units (m). Close up the 1 cm grid cells are about
+ * 40 CSS px wide; far out they are 10 to 20 m. ThreeScene's camera near and far planes cover this range, the
+ * floor (GRID.SIZE) included
+ */
+const ZOOM_DISTANCE = {
+	MIN: 0.1,
+	MAX: 500,
+} as const;
 
 /**
  * Rotate, pan and zoom around a target with the mouse, plus the view actions of the quick actions bar
@@ -32,6 +41,8 @@ export class OrbitControlsService implements Service {
 		this.controls = new OrbitControls(props.camera, props.domElement);
 		this.controls.enableDamping = true;
 		this.controls.dampingFactor = DAMPING_FACTOR;
+		this.controls.minDistance = ZOOM_DISTANCE.MIN;
+		this.controls.maxDistance = ZOOM_DISTANCE.MAX;
 		this._startDistance = this._camera.position.distanceTo(this.controls.target);
 	}
 

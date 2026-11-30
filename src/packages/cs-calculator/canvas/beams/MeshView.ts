@@ -2,7 +2,7 @@ import type { Point } from '@packages-cs-calculator/types/geometry';
 import type { DrawTarget } from '../core/DrawTargetsCollection.types';
 import type { Triangle } from "@packages-cs-calculator/types/mesh";
 import { getScaledSize } from "../core/drawUtils";
-import { MESH_STYLE } from '../canvasStyle';
+import { MESH_STYLE } from '../constants/canvasStyle';
 
 export class MeshView implements DrawTarget {
 

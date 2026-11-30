@@ -6,7 +6,7 @@ import type {
 	InputService,
 } from '@packages-cs-calculator/canvas';
 import type { Service } from '@/shared/types/service';
-import { CURSOR } from '@packages-cs-calculator/canvas/canvasInteraction';
+import { CURSOR } from '@packages-cs-calculator/canvas/constants/canvasInteraction';
 import { DRAG_THRESHOLD } from '../constants';
 import { lockAndSnap } from '@packages-cs-calculator/math/snap';
 

@@ -1,6 +1,6 @@
 import type { Point } from "@packages-cs-calculator/types/geometry";
 import type { DrawableTarget } from "../core/DrawTargetsCollection.types";
-import { CANVAS_FONT, LEADER_STYLE } from '../canvasStyle';
+import { CANVAS_FONT, LEADER_STYLE } from '../constants/canvasStyle';
 import { drawDot, drawLeader } from "../core/drawUtils";
 import type { LeaderSide, LeaderStyle, LeaderVertical } from "../core/drawUtils.types";
 

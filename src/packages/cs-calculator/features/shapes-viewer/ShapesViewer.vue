@@ -29,7 +29,7 @@ import { CompositeSectionOverlays } from './compositeSection/CompositeSectionOve
 import { getShapeVertexOffsets } from './objectSnap/shapeVertices.ts';
 import { drawObjectSnapMarkers } from './objectSnap/ObjectSnapMarkers.ts';
 import { getActiveSnapStep } from '@packages-cs-calculator/math/snap';
-import { AXIS_STYLE, CANVAS_FONT } from '@packages-cs-calculator/canvas/canvasStyle';
+import { AXIS_STYLE, CANVAS_FONT } from '@packages-cs-calculator/canvas/constants/canvasStyle';
 import { MAIN_VIEW_FIT } from './constants.ts';
 
 import type { Point } from '@packages-cs-calculator/types/geometry';

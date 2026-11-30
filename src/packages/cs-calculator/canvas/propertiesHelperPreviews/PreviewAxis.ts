@@ -1,7 +1,7 @@
 import type { Point } from "@packages-cs-calculator/types/geometry";
 import type { DrawableTarget } from "../core/DrawTargetsCollection.types";
 import { PIVOT, cssPxToWorld, drawUprightText, getScaledSize } from "../core/drawUtils";
-import { AXIS_STYLE } from '../canvasStyle';
+import { AXIS_STYLE } from '../constants/canvasStyle';
 
 export type PreviewAxisParams = {
 	uid: string;

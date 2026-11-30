@@ -1,6 +1,6 @@
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import type { Service } from '@/shared/types/service';
-import { CURSOR, MOUSE_BUTTON } from '@packages-cs-calculator/canvas/canvasInteraction';
+import { CURSOR, MOUSE_BUTTON } from '@packages-cs-calculator/canvas/constants/canvasInteraction';
 import { DRAG_THRESHOLD, OBJECT_SNAP } from '../constants';
 import { roundTo } from '@packages-cs-calculator/math/round';
 import type { ObjectSnapMarkerModel } from '../objectSnap/ObjectSnapMarkers.types';

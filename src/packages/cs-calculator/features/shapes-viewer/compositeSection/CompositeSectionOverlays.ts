@@ -2,7 +2,7 @@ import type { CrossSectionProperties } from "@packages-cs-calculator/types/secti
 import { DimensionsWithTextLabel, PropertyOverlays, type DrawableTarget } from "@packages-cs-calculator/canvas";
 import { CompositeCentroidDimensionSource } from "./CompositeCentroidDimensionSource";
 import type { CSCalculatorState } from "@packages-cs-calculator/store/createCSCalculator.types";
-import { AXIS_STYLE, CANVAS_FONT, CENTROID_STYLE } from '@packages-cs-calculator/canvas/canvasStyle';
+import { AXIS_STYLE, CANVAS_FONT, CENTROID_STYLE } from '@packages-cs-calculator/canvas/constants/canvasStyle';
 import { anyQuickSolverToggleOn } from "@packages-cs-calculator/store/viewToggles";
 import type { QuickSolverToggles } from "@packages-cs-calculator/store/viewToggles.types";
 

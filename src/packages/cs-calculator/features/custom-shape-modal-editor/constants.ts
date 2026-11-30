@@ -1,4 +1,4 @@
-import { CANVAS_FONT } from '@packages-cs-calculator/canvas/canvasStyle';
+import { CANVAS_FONT } from '@packages-cs-calculator/canvas/constants/canvasStyle';
 
 /** The canvas of the custom shape form. */
 export const CUSTOM_SHAPE_EDITOR_VIEW = {

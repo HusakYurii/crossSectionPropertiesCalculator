@@ -1,5 +1,5 @@
 import type { BoundingBox, Point } from "@packages-cs-calculator/types/geometry";
-import { CANVAS_FONT } from '../canvasStyle';
+import { CANVAS_FONT } from '../constants/canvasStyle';
 import type { LeaderSide, LeaderStyle, LeaderVertical } from './drawUtils.types';
 
 /**

@@ -37,8 +37,10 @@ type ThreeSceneProps = {
 
 const DEFAULTS = {
 	FOV: 75,
-	NEAR: 0.1,
-	FAR: 1000,
+	// 1 world unit is 1 m: close enough for the 1 cm grid, far enough for the grid of the most zoomed-out view
+	// (OrbitControlsService keeps the camera between 0.1 m and 500 m from its target)
+	NEAR: 0.01,
+	FAR: 5000,
 	// the renderer gets expensive above 2 and the difference is not visible
 	MAX_PIXEL_RATIO: 2,
 } as const;

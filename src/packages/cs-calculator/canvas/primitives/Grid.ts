@@ -2,7 +2,7 @@ import type { Point } from '@packages-cs-calculator/types/geometry';
 import type { DrawTarget } from '../core/DrawTargetsCollection.types';
 import { getCssPxRatio, getScaledSize } from "../core/drawUtils";
 import { getGridSpacing } from "./gridSpacing";
-import { GRID_STYLE } from '../canvasStyle';
+import { GRID_STYLE } from '../constants/canvasStyle';
 
 /**
  * Grid covering the whole visible canvas. Lines are laid out in world units,

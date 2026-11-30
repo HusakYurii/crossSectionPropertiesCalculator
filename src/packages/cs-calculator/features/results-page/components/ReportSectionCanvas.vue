@@ -14,7 +14,7 @@ import {
 	type BeamViewDeps,
 } from '@packages-cs-calculator/canvas';
 import { ShapeDimensionSource } from '@packages-cs-calculator/store/dimensionSources/ShapeDimensionSource';
-import { AXIS_STYLE, DIMENSION_STYLE } from '@packages-cs-calculator/canvas/canvasStyle';
+import { AXIS_STYLE, DIMENSION_STYLE } from '@packages-cs-calculator/canvas/constants/canvasStyle';
 import { REPORT_SECTION_CANVAS } from '../constants';
 import { getHollowRectangleRingLengths } from '@packages-cs-calculator/solvers';
 import { getShapesBounds, renderStaticScene } from '../renderStaticScene';
