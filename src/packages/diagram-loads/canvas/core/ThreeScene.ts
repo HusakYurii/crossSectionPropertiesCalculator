@@ -2,6 +2,7 @@ import {
 	Clock,
 	Color,
 	Line,
+	MathUtils,
 	Mesh,
 	Points,
 	PerspectiveCamera,
@@ -31,6 +32,11 @@ type ThreeSceneProps = {
 	 * (Hor+ scaling); off, a narrow canvas crops the sides
 	 */
 	useFovAdjustment?: boolean;
+	/**
+	 * the highest framebuffer px per CSS px the renderer uses (DEFAULTS.MAX_PIXEL_RATIO); 1 renders the same pixels on
+	 * every screen, for screenshot tests. The scale and the grid spacing are in CSS px and do not depend on it
+	 */
+	maxPixelRatio?: number;
 	/** called after the renderer took its new size, before the next frame is rendered */
 	onResize?: (size: CanvasSize) => void;
 };
@@ -44,6 +50,18 @@ const DEFAULTS = {
 	// the renderer gets expensive above 2 and the difference is not visible
 	MAX_PIXEL_RATIO: 2,
 } as const;
+
+/**
+ * The vertical field of view, in degrees, that keeps the horizontal one of `baseFov` on a portrait canvas (Hor+): a
+ * landscape or square canvas keeps `baseFov`. Always under 180 degrees, however narrow the canvas.
+ */
+export function getHorPlusFov(baseFov: number, aspect: number): number {
+	if (!(aspect > 0) || aspect >= 1) {
+		return baseFov;
+	}
+	const halfTan = Math.tan(MathUtils.degToRad(baseFov) / 2);
+	return MathUtils.radToDeg(2 * Math.atan(halfTan / aspect));
+}
 
 /**
  * The part every three.js view has in common: the scene, the camera, the WebGL renderer, following the size of
@@ -61,13 +79,17 @@ export class ThreeScene implements Service {
 	private _clock = new Clock();
 	private _baseFov: number;
 	private _useFovAdjustment: boolean;
+	private _maxPixelRatio: number;
 	private _onResize?: (size: CanvasSize) => void;
+	private _lastSize: CanvasSize | null = null;
+	private _pixelRatioQuery: MediaQueryList | null = null;
 	private _frameId = 0;
 	private _active = false;
 
 	constructor(props: ThreeSceneProps) {
 		this._baseFov = props.fov ?? DEFAULTS.FOV;
 		this._useFovAdjustment = props.useFovAdjustment ?? false;
+		this._maxPixelRatio = props.maxPixelRatio ?? DEFAULTS.MAX_PIXEL_RATIO;
 		this._onResize = props.onResize;
 
 		this.scene = new Scene();
@@ -113,6 +135,7 @@ export class ThreeScene implements Service {
 		}
 
 		this._resizeService.initialize();
+		this._watchPixelRatio();
 		this._extraServices.forEach((service) => service.initialize());
 		this._active = true;
 		// the time the view was hidden must not arrive as one huge delta
@@ -128,6 +151,7 @@ export class ThreeScene implements Service {
 		cancelAnimationFrame(this._frameId);
 		[...this._extraServices].reverse().forEach((service) => service.deactivate());
 		this._resizeService.deactivate();
+		this._unwatchPixelRatio();
 		this._active = false;
 	}
 
@@ -156,13 +180,37 @@ export class ThreeScene implements Service {
 
 		const aspect = displayWidth / displayHeight;
 		this.camera.aspect = aspect;
-		this.camera.fov = this._useFovAdjustment && aspect < 1 ? this._baseFov / aspect : this._baseFov;
+		this.camera.fov = this._useFovAdjustment ? getHorPlusFov(this._baseFov, aspect) : this._baseFov;
 		this.camera.updateProjectionMatrix();
 
-		this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DEFAULTS.MAX_PIXEL_RATIO));
+		this._lastSize = size;
+		this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this._maxPixelRatio));
 		// false: the wrapper sizes the canvas through CSS, setting its style here would fight the layout
 		this.renderer.setSize(displayWidth, displayHeight, false);
 		this._onResize?.(size);
+	};
+
+	/**
+	 * Moving the window to a screen of another pixel ratio changes no CSS size, so the resize observer stays silent:
+	 * a media query on the current ratio tells, and the renderer takes the new one. Re-armed on every change, since
+	 * the query only matches the ratio it was made with.
+	 */
+	private _watchPixelRatio(): void {
+		this._unwatchPixelRatio();
+		this._pixelRatioQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+		this._pixelRatioQuery.addEventListener('change', this._handlePixelRatioChange);
+	}
+
+	private _unwatchPixelRatio(): void {
+		this._pixelRatioQuery?.removeEventListener('change', this._handlePixelRatioChange);
+		this._pixelRatioQuery = null;
+	}
+
+	private _handlePixelRatioChange = (): void => {
+		this._watchPixelRatio();
+		if (this._lastSize) {
+			this._handleResize(this._lastSize);
+		}
 	};
 
 	private _tick = (): void => {

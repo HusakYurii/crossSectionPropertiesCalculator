@@ -1,26 +1,30 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
-import { Box3, Vector2, Vector3 } from 'three';
-import { QuickActionsBar, ViewQuickActions } from '@/shared/components/quickActions';
+import { Box3, Vector3 } from 'three';
+import { QuickActionsBar, QuickActionsDivider, ViewQuickActions, SnapControl } from '@/shared/components/quickActions';
 import {
     ThreeScene,
     OrbitControlsService,
     Grid3D,
     AxesGizmo,
     ScaleBar,
-    getCssPxPerUnitAt,
+    CanvasTransformService,
     createThreeViewActions,
 } from '@packages-diagram-loads/canvas';
+import { ViewCube } from '@packages-diagram-loads/features/view-cube';
+import { useGridSnapControl } from './useGridSnapControl';
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const canvasWrapperRef = ref<HTMLDivElement | null>(null);
 
 let scene: ThreeScene | undefined;
 let orbitControls: OrbitControlsService | undefined;
+let canvasTransform: CanvasTransformService | undefined;
 let grid: Grid3D | undefined;
 let axesGizmo: AxesGizmo | undefined;
 let scaleBar: ScaleBar | undefined;
-let unsubscribeZoomFollow: (() => void) | undefined;
+let viewCube: ViewCube | undefined;
+let unsubscribeViewChange: (() => void) | undefined;
 
 const fitToScreen = () => {
     if (!scene || !orbitControls) {
@@ -38,11 +42,14 @@ const fitToScreen = () => {
 
 const viewActions = createThreeViewActions(() => orbitControls, fitToScreen);
 
+// its activeStep is the step the placing / dragging tools of this view will snap to (null while the magnet is off)
+const { enabled: snapEnabled, step: snapStep, toggle: toggleSnap, options: snapOptions } = useGridSnapControl();
+
 onMounted(() => {
     scene = new ThreeScene({
         canvasEl: canvasRef.value!,
         wrapper: canvasWrapperRef.value!,
-        cameraPosition: new Vector3(0, 5, 10),
+        cameraPosition: new Vector3(5, 5, 10),
     });
 
     orbitControls = new OrbitControlsService({
@@ -51,6 +58,15 @@ onMounted(() => {
         onUpdate: scene.onUpdate,
     });
     scene.addService(orbitControls);
+
+    // added after the orbit controls, so it measures the camera they moved this frame
+    canvasTransform = new CanvasTransformService({
+        camera: scene.camera,
+        renderer: scene.renderer,
+        getTarget: () => orbitControls!.controls.target,
+        onUpdate: scene.onUpdate,
+    });
+    scene.addService(canvasTransform);
 
     // @TODO replace with the diagram's own objects; until then these show the scene is alive
     grid = new Grid3D();
@@ -61,27 +77,25 @@ onMounted(() => {
 
     scaleBar = new ScaleBar({ container: canvasWrapperRef.value! });
 
-    // the grid spacing and the scale bar follow the zoom at the orbit target, like on the cs-calculator canvas, and
-    // the axes gizmo keeps its size on screen. subscribed after initialize, which subscribes the orbit controls, so
-    // all of them see this frame's camera
-    const viewportSize = new Vector2();
-    unsubscribeZoomFollow = scene.onUpdate(() => {
-        if (!scene || !orbitControls) {
-            return;
+    // subscribed after the orbit controls, so it shows the camera they turned this frame
+    viewCube = new ViewCube({ container: canvasWrapperRef.value!, camera: scene.camera, onUpdate: scene.onUpdate });
+    viewCube.initialize();
+
+    // the grid and the scale bar show the scale and spacing CanvasTransformService measured at the orbit target, and
+    // the axes gizmo keeps its size on screen
+    unsubscribeViewChange = canvasTransform.onViewChange((state) => {
+        grid?.update(state);
+        scaleBar?.update(state);
+        if (canvasTransform) {
+            axesGizmo?.update(canvasTransform);
         }
-        const target = orbitControls.controls.target;
-        // the CSS size the renderer was given, not rounded like clientWidth/clientHeight
-        const { x: width, y: height } = scene.renderer.getSize(viewportSize);
-        const cssPxPerUnit = getCssPxPerUnitAt(scene.camera, target, height);
-        grid?.update(cssPxPerUnit, scene.renderer.getPixelRatio());
-        scaleBar?.update(cssPxPerUnit, width);
-        axesGizmo?.update(scene.camera, height);
     });
 });
 
 onUnmounted(() => {
-    unsubscribeZoomFollow?.();
+    unsubscribeViewChange?.();
     scaleBar?.dispose();
+    viewCube?.dispose();
     grid?.dispose();
     orbitControls?.dispose();
     scene?.dispose();
@@ -91,6 +105,8 @@ onUnmounted(() => {
     <section class="view3D">
         <QuickActionsBar>
             <ViewQuickActions :actions="viewActions" />
+            <QuickActionsDivider />
+            <SnapControl :enabled="snapEnabled" v-model:step="snapStep" :options="snapOptions" @toggle="toggleSnap" />
         </QuickActionsBar>
         <div class="canvas-wrapper" ref="canvasWrapperRef">
             <canvas ref="canvasRef"></canvas>

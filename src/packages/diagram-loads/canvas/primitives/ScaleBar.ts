@@ -1,5 +1,14 @@
-import { getGridSpacing } from './gridSpacing';
+import type { CanvasTransformState } from '../services/CanvasTransformService.types';
 import { SCALE_BAR_STYLE } from '../constants/canvasStyle';
+
+/**
+ * The CSS width of the bar for a grid cell `gridStepPx` wide. The end ticks are the bar's borders, inside its width
+ * (border-box), so the width is one tick wider than the cell: then the tick centers, not their outer edges, are a cell
+ * apart, like on the 2D ScaleBar.
+ */
+export function getScaleBarWidthPx(gridStepPx: number): number {
+	return gridStepPx + SCALE_BAR_STYLE.LINE_WIDTH;
+}
 
 type ScaleBarProps = {
 	/** the element the bar floats over; it has to be a positioning context, the canvas wrapper is */
@@ -7,7 +16,7 @@ type ScaleBarProps = {
 };
 
 /**
- * Scale bar in the bottom-right corner, exactly one grid cell long (at the orbit target) and labelled with the cell
+ * Scale bar in the bottom-right corner, exactly one grid cell long (at the scale point of CanvasTransformService) and labelled with the cell
  * size. WebGL has no screen-space text, so unlike the 2D ScaleBar it is an HTML overlay over the canvas; it ignores the
  * mouse, so the orbit controls still get every event. Call `update` on every frame; the DOM is only touched on a change.
  */
@@ -54,26 +63,25 @@ export class ScaleBar {
 		container.appendChild(this._root);
 	}
 
-	/** `cssPxPerUnit` is the zoom at the orbit target, the one the grid follows; `viewportWidth` is in CSS px */
-	update(cssPxPerUnit: number, viewportWidth: number): void {
-		if (!Number.isFinite(cssPxPerUnit) || cssPxPerUnit <= 0) {
+	/** shows the grid cell at the scale point, as CanvasTransformService measured it: the same numbers the grid draws */
+	update(state: Readonly<CanvasTransformState>): void {
+		if (!state.isValid) {
 			this._setVisible(false);
 			return;
 		}
 
-		// the same spacing the grid uses, from the same zoom
-		const { step } = getGridSpacing(cssPxPerUnit);
-		// CSS px, never rounded: this is the distance between two grid lines at the orbit target
-		const length = step * cssPxPerUnit;
-		this._setVisible(length <= viewportWidth - 2 * SCALE_BAR_STYLE.MARGIN);
+		const { gridStep, gridStepPx, unit, viewportWidth } = state;
+		this._setVisible(getScaleBarWidthPx(gridStepPx) <= viewportWidth - 2 * SCALE_BAR_STYLE.MARGIN);
 
-		if (length !== this._lastLength) {
-			this._lastLength = length;
-			this._bar.style.width = `${length}px`;
+		// CSS px, never rounded: the tick centers are one grid cell apart, like the grid lines they stand for
+		const width = getScaleBarWidthPx(gridStepPx);
+		if (width !== this._lastLength) {
+			this._lastLength = width;
+			this._bar.style.width = `${width}px`;
 		}
-		if (step !== this._lastStep) {
-			this._lastStep = step;
-			this._label.textContent = `${step} ${SCALE_BAR_STYLE.UNIT}`;
+		if (gridStep !== this._lastStep) {
+			this._lastStep = gridStep;
+			this._label.textContent = `${gridStep} ${unit}`;
 		}
 	}
 

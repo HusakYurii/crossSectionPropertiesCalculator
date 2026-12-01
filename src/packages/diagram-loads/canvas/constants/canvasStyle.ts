@@ -15,8 +15,6 @@ export const SCALE_BAR_STYLE = {
 	FONT_SIZE: 9,
 	/** gap between the bar and the label above it */
 	LABEL_GAP: 3,
-	/** the world unit the label names: one world unit of a 3D view is 1 m (the cs-calculator canvas works in mm) */
-	UNIT: 'm',
 } as const;
 
 /** The floor grid. WebGL has no line width, so the lines are drawn by a shader and the widths are its own. */
@@ -30,4 +28,6 @@ export const GRID_STYLE = {
 export const AXES_GIZMO_STYLE = {
 	/** the length of each axis on screen, in CSS px: the gizmo keeps this size whatever the zoom */
 	SIZE_PX: 60,
+	/** the width of each axis line, in CSS px */
+	LINE_WIDTH_PX: 2,
 } as const;

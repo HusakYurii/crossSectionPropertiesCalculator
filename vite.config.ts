@@ -21,6 +21,7 @@ export default defineConfig({
     projects: [
       { extends: true, test: { name: 'app', include: ['tests/**/*.test.ts'] } },
       { extends: true, test: { name: 'cs-calculator', include: ['src/packages/cs-calculator/tests/**/*.test.ts'] } },
+      { extends: true, test: { name: 'diagram-loads', include: ['src/packages/diagram-loads/tests/**/*.test.ts'] } },
     ],
   },
   plugins: [
