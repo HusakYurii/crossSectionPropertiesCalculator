@@ -1,5 +1,5 @@
 import type { Store } from "../store";
-import type { PersistedSessionState } from "../csCalculatorSessionState.types";
+import type { PersistedSessionState } from "../sessionState.types";
 
 export const PROJECT_SOURCE = 'CrossSectionPropertiesCalculator';
 

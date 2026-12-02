@@ -8,7 +8,7 @@ export type CompositeSolveErrorCode = 'no-shapes' | 'no-area';
 export type CompositeSolveResult = Result<CrossSectionProperties, SolverError<CompositeSolveErrorCode>>;
 
 /** The four store records of one shape, as plain data. */
-export interface CompositePart {
+export interface RemappedDataForSolver {
 	/** type (tube bounds use d1) + isNegative (the sign) */
 	geometry: Geometry;
 	/** the shape's own results */

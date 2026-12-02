@@ -5,7 +5,7 @@ import type { CustomShapeGeometry } from '@packages-cs-calculator/shapes/types/C
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import { SnapControl, QuickActionsBar, QuickActionsDivider, ViewQuickActions, HistoryQuickActions } from '@/shared/components/quickActions';
 import { useSnapControl } from '@packages-cs-calculator/store/composables/useSnapControl';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import { useAppInfoPanelAPI } from '@/shared/composables/useAppInfoPanelAPI';
 import type { CsInfoTopic } from '@packages-cs-calculator/store/ui/infoTopics';
 import { CS_INFO_TOPICS } from '@packages-cs-calculator/store/ui/infoTopics';
@@ -36,7 +36,7 @@ const getDefault = (): CustomShapeGeometry => ({
 	femOptions: { ...DEFAULT_FEM_MESH_OPTIONS },
 });
 
-const { session } = useCSCalculator();
+const { session } = injectCalculatorData();
 const props = defineProps<WatchStoreGeometryProps>();
 const { geometry } = useStoreGeometryWatcher(props, getDefault);
 const { enabled: snapEnabled, step: snapStep, toggle: toggleSnap, options: snapOptions } = useSnapControl();

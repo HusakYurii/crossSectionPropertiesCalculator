@@ -1,7 +1,7 @@
 import type { CrossSectionProperties } from "@packages-cs-calculator/types/sectionProperties";
 import { DimensionsWithTextLabel, PropertyOverlays, type DrawableTarget } from "@packages-cs-calculator/canvas";
 import { CompositeCentroidDimensionSource } from "./CompositeCentroidDimensionSource";
-import type { CSCalculatorState } from "@packages-cs-calculator/store/createCSCalculator.types";
+import type { CalculatorState } from "@packages-cs-calculator/store/createCalculator.types";
 import { AXIS_STYLE, CANVAS_FONT, CENTROID_STYLE } from '@packages-cs-calculator/canvas/constants/canvasStyle';
 import { anyQuickSolverToggleOn } from "@packages-cs-calculator/store/viewToggles";
 import type { QuickSolverToggles } from "@packages-cs-calculator/store/viewToggles.types";
@@ -26,7 +26,7 @@ export class CompositeSectionOverlays implements DrawableTarget {
 	private _visible = false;
 	private _showLabels = false;
 
-	constructor(calc: CSCalculatorState) {
+	constructor(calc: CalculatorState) {
 		this._source = new CompositeCentroidDimensionSource(calc);
 		// the x / y axes of a single shape mean nothing here
 		this._overlays = new PropertyOverlays({

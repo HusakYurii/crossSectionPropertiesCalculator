@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import {
 	Canvas,
 	BeamsDrawTargetCollection,
@@ -28,7 +28,7 @@ const props = defineProps<{
 	geometry: Geometry;
 }>();
 
-const calc = useCSCalculator();
+const calc = injectCalculatorData();
 const { store, history } = calc;
 const sectionModalState = calc.ui.sectionModal;
 const { setShowRotation } = calc.actions;

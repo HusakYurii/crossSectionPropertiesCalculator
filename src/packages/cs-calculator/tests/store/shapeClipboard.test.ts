@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import { copySelectedShape, duplicateSelectedShape, hasClipboard, pasteShape } from '@packages-cs-calculator/store/shapeClipboard';
 import { addShape, keys, resetProject } from './helpers';
 
-let calc: CSCalculator;
+let calc: Calculator;
 
 beforeEach(() => {
 	calc = resetProject();

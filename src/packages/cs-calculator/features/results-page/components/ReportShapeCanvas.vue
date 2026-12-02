@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import {
 	BeamsDrawTargetCollection,
 	DrawTargetsCollection,
@@ -25,7 +25,7 @@ const props = defineProps<{
 	height: number;
 }>();
 
-const { store } = useCSCalculator();
+const { store } = injectCalculatorData();
 const src = ref('');
 const beamDeps: BeamViewDeps = { getHollowRectangleRingLengths };
 

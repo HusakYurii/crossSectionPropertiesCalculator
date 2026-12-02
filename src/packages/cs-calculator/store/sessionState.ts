@@ -1,7 +1,7 @@
 import { reactive } from 'vue';
 import { DEFAULT_QUICK_SOLVER_TOGGLES, DEFAULT_SNAP_OPTIONS_TOGGLES } from './viewToggles';
 import type { QuickSolverToggleKey, SnapOptionToggleKey } from './viewToggles.types';
-import type { CSCalculatorSessionState } from './csCalculatorSessionState.types';
+import type { SessionState } from './sessionState.types';
 import type { DimensionLabelOffsetKey } from '@packages-cs-calculator/types/dimensionLabels';
 import { SNAP } from '@packages-cs-calculator/math/snap';
 import type { SnapStep } from '@packages-cs-calculator/math/snap';
@@ -12,7 +12,7 @@ type UID = string;
 const DEFAULT_SNAPPING = { enabled: true, step: SNAP.DEFAULT_STEP } as const;
 
 /** A fresh session state: every calculator instance has its own */
-export const createSessionState = () => reactive<CSCalculatorSessionState>({
+export const createSessionState = () => reactive<SessionState>({
 	currentSelectedShapeID: null,
 	currentHoveredShapeID: null,
 	redrawId: 0,
@@ -44,7 +44,7 @@ const dropLabelAlong = (offsets: LabelOffsets, axis: 'x' | 'y') => {
 }
 
 /** The actions on one session state */
-export const createSessionActions = (session: CSCalculatorSessionState) => {
+export const createSessionActions = (session: SessionState) => {
 
 	const markStateDirty = () => {
 		session.redrawId++;

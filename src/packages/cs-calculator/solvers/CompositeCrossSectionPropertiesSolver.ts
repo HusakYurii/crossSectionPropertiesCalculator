@@ -5,7 +5,7 @@ import type { OSectionGeometry } from "@packages-cs-calculator/shapes/types/OSec
 import { principalAxisAngleRad } from "./propertyStrategies/greenTheoremCalculator";
 import { RESULT_PRECISION } from './tolerances';
 import { fail, ok } from './errors';
-import type { CompositePart, CompositeSolveResult } from './CompositeCrossSectionPropertiesSolver.types';
+import type { RemappedDataForSolver, CompositeSolveResult } from './CompositeCrossSectionPropertiesSolver.types';
 
 export class CompositeCrossSectionPropertiesSolver {
 
@@ -14,7 +14,7 @@ export class CompositeCrossSectionPropertiesSolver {
 	 * It has no side effects (no toast), so it is safe to call inside a computed.
 	 * The math is in features/help-docs/docs/composite_cross_section_properties_math.md. The shapes are not clipped: the layout is trusted.
 	 */
-	solve(shapes: readonly CompositePart[]): CompositeSolveResult {
+	solve(shapes: readonly RemappedDataForSolver[]): CompositeSolveResult {
 		const parts = shapes.map((part) => ({ ...part, sign: part.geometry.isNegative ? -1 : 1 }));
 
 		let A = 0;

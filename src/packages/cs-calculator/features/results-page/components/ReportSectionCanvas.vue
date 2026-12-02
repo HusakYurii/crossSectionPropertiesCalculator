@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import type { CrossSectionProperties } from '@packages-cs-calculator/types/sectionProperties';
 import {
 	BeamsDrawTargetCollection,
@@ -24,7 +24,7 @@ const props = defineProps<{
 	composite: CrossSectionProperties;
 }>();
 
-const calc = useCSCalculator();
+const calc = injectCalculatorData();
 const { store } = calc;
 const src = ref('');
 const beamDeps: BeamViewDeps = { getHollowRectangleRingLengths };

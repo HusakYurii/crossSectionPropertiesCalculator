@@ -1,7 +1,7 @@
 import { ref, toRaw } from 'vue';
 import type { Triangle } from '@packages-cs-calculator/types/mesh';
 import { isSamePlainData } from '@/shared/utils/plainData';
-import type { CSCalculatorState } from './createCSCalculator.types';
+import type { CalculatorState } from './createCalculator.types';
 import { captureShape, writeShape } from './shapeRecord';
 import type { ShapeRecord } from './shapeRecord.types';
 
@@ -30,9 +30,9 @@ const MAX_OLD_MESH_TRIANGLES = 500000;
  * Meshes are never edited in place either, so records point to them instead of copying them.
  */
 export class History {
-	private _calc: CSCalculatorState;
+	private _calc: CalculatorState;
 
-	constructor(calc: CSCalculatorState) {
+	constructor(calc: CalculatorState) {
 		this._calc = calc;
 	}
 

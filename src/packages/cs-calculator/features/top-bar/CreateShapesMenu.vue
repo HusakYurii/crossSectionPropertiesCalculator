@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import MenuWithDropDown from '@/shared/components/menu/MenuWithDropDown.vue';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import type { ShapeType } from '@packages-cs-calculator/shapes/types/common.types';
 import { SHAPE_TYPES } from '@packages-cs-calculator/shapes/types/common.types';
 
 // the menu is in the top bar, outside CsWorkspace, so the instance it adds shapes to comes as a prop
-const props = defineProps<{ calculator: CSCalculator }>();
+const props = defineProps<{ calculator: Calculator }>();
 
 const ADD_ITEMS: { value: ShapeType; label: string }[] = [
 	{ value: SHAPE_TYPES.I_SECTION, label: 'I Shape' },

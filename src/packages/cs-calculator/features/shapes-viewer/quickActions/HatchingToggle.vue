@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import hatchIconRaw from '../assets/hatch.svg?raw';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import { QuickActionButton } from '@/shared/components/quickActions';
 
-const { session, actions: { setShowHatching } } = useCSCalculator();
+const { session, actions: { setShowHatching } } = injectCalculatorData();
 </script>
 
 <template>

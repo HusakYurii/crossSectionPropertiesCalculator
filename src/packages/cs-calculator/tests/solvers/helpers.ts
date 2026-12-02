@@ -14,7 +14,7 @@ import {
 	crossSectionPropertiesSolver,
 	femCrossSectionPropertiesSolver,
 } from '@packages-cs-calculator/solvers';
-import { getCompositeParts } from '@packages-cs-calculator/store/compositeParts';
+import { remapShapesStoreDataForSolver } from '@packages-cs-calculator/store/shapesStoreDataForSolver';
 
 /**
  * The ONLY file of the tests that touches the solver API: when the API changes, only these wrappers change.
@@ -32,7 +32,7 @@ export const solveProperties = (g: Geometry, polygon: Point[]): Outcome<CrossSec
 	toOutcome(crossSectionPropertiesSolver.solve(g, polygon), { ...EMPTY_CROSS_SECTION_PROPERTIES });
 
 export const solveComposite = (state: unknown): Outcome<CrossSectionProperties | null> => {
-	const r = compositeCrossSectionPropertiesSolver.solve(getCompositeParts(state as Parameters<typeof getCompositeParts>[0]));
+	const r = compositeCrossSectionPropertiesSolver.solve(remapShapesStoreDataForSolver(state as Parameters<typeof remapShapesStoreDataForSolver>[0]));
 	return r.ok ? { value: r.value } : { value: null, error: { code: r.error.code, message: r.error.message } };
 };
 

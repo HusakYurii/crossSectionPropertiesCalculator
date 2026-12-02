@@ -1,6 +1,6 @@
 import { reactive } from 'vue';
 import type { ShapeType } from '@packages-cs-calculator/shapes/types/common.types';
-import type { CSCalculatorSessionState } from '../csCalculatorSessionState.types';
+import type { SessionState } from '../sessionState.types';
 import type { SectionModalState } from './sectionModal.types';
 
 /** A fresh state of the shape dialog: every calculator instance has its own */
@@ -11,7 +11,7 @@ export const createSectionModalState = () => reactive<SectionModalState>({
 	showRotation: false,
 });
 
-export const createSectionModalActions = (state: SectionModalState, session: CSCalculatorSessionState) => {
+export const createSectionModalActions = (state: SectionModalState, session: SessionState) => {
 	const openSectionModal = (data: { shapeType: ShapeType, selectedShapeUID: string | null; }) => {
 		state.shapeType = data.shapeType;
 		state.selectedShapeUID = data.selectedShapeUID;

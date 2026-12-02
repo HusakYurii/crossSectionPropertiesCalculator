@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { toast } from 'vue3-toastify';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
-import { provideCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
-import { getCompositeParts } from '@packages-cs-calculator/store/compositeParts';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
+import { provideCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
+import { remapShapesStoreDataForSolver } from '@packages-cs-calculator/store/shapesStoreDataForSolver';
 import { EMPTY_CROSS_SECTION_PROPERTIES } from '@packages-cs-calculator/types/sectionProperties';
 import { compositeCrossSectionPropertiesSolver } from '@packages-cs-calculator/solvers';
 import { SHAPE_TYPES } from '@packages-cs-calculator/shapes/types/common.types';
@@ -19,16 +19,16 @@ import type { ReportSnapshot } from './reportSnapshot.types';
 const props = defineProps<{
 	snapshot: ReportSnapshot | null;
 	/** the throwaway instance the snapshot was loaded into; the canvases below read it */
-	calculator: CSCalculator;
+	calculator: Calculator;
 }>();
-provideCSCalculator(props.calculator);
+provideCalculatorData(props.calculator);
 const { store } = props.calculator;
 
 // same order as the left panel
 const uids = props.snapshot
 	? Object.keys(store.geometry).filter(uid => store.crossSectionProperties[uid] && store.geometryExtra[uid] && store.crossSectionPolygon[uid])
 	: [];
-const solved = props.snapshot ? compositeCrossSectionPropertiesSolver.solve(getCompositeParts(store)) : null;
+const solved = props.snapshot ? compositeCrossSectionPropertiesSolver.solve(remapShapesStoreDataForSolver(store)) : null;
 if (solved && !solved.ok) {
 	toast.error(solved.error.message);
 }

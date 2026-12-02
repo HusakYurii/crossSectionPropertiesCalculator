@@ -3,18 +3,18 @@ import { StandardShapesModalEditor } from '@packages-cs-calculator/features/stan
 import { ShapesList } from '@packages-cs-calculator/features/shapes-list';
 import { ShapesViewer } from '@packages-cs-calculator/features/shapes-viewer';
 import { copySelectedShape, duplicateSelectedShape, pasteShape } from '@packages-cs-calculator/store/shapeClipboard';
-import { provideCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import { provideCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import { useHotKey } from '@/shared/composables/useHotKey';
 import { useAppInfoPanelAPI } from '@/shared/composables/useAppInfoPanelAPI';
 import type { CsInfoTopic } from '@packages-cs-calculator/store/ui/infoTopics';
 import { useEditorPanelsResize, RESIZE_TARGETS } from '@/shared/composables/useEditorPanelsResize';
 import { computed, toRef } from 'vue';
 
-const props = defineProps<{ calculator: CSCalculator }>();
+const props = defineProps<{ calculator: Calculator }>();
 // the components below get the instance from here; the workspace can be remounted with :key="calculator.id"
 const calc = props.calculator;
-provideCSCalculator(calc);
+provideCalculatorData(calc);
 const appInfoPanelAPI = useAppInfoPanelAPI<CsInfoTopic>();
 
 // Cmd/Ctrl+C copies the selected shape, Cmd/Ctrl+V pastes it, Cmd/Ctrl+D duplicates it without touching the clipboard.

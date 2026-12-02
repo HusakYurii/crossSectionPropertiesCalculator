@@ -3,13 +3,13 @@ import { computed } from 'vue';
 import MenuWithDropDown from '@/shared/components/menu/MenuWithDropDown.vue';
 import type { MenuItem } from '@/shared/components/menu/menu.types';
 import { nativeHotKeysService } from '@/shared/services/hotkeys/NativeHotKeysService';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import { copySelectedShape, duplicateSelectedShape, hasClipboard, pasteShape } from '@packages-cs-calculator/store/shapeClipboard';
 import undoIconRaw from '@/shared/assets/icons/undo.svg?raw';
 import redoIconRaw from '@/shared/assets/icons/redo.svg?raw';
 
 // the menu is in the top bar, outside CsWorkspace, so the instance it works on comes as a prop
-const props = defineProps<{ calculator: CSCalculator }>();
+const props = defineProps<{ calculator: Calculator }>();
 
 type EditActionNames = 'undo' | 'redo' | 'copy' | 'paste' | 'duplicate';
 

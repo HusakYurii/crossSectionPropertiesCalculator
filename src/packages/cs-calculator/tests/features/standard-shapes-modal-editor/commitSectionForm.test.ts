@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { commitSectionForm } from '@packages-cs-calculator/features/standard-shapes-modal-editor/commitSectionForm';
 import type { SectionFormResult } from '@packages-cs-calculator/features/standard-shapes-modal-editor/sectionForm.types';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import { addShape, keys, makeMesh, makePolygon, makeProperties, rectGeometry, resetProject } from '../../store/helpers';
 
 const makeResult = (overrides: Partial<SectionFormResult> = {}): SectionFormResult => ({
@@ -11,7 +11,7 @@ const makeResult = (overrides: Partial<SectionFormResult> = {}): SectionFormResu
 	...overrides,
 });
 
-let calc: CSCalculator;
+let calc: Calculator;
 beforeEach(() => {
 	calc = resetProject();
 });

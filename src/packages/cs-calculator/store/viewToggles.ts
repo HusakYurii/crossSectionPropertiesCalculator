@@ -5,5 +5,3 @@ export const DEFAULT_QUICK_SOLVER_TOGGLES: QuickSolverToggles = { centroid: fals
 export const anyQuickSolverToggleOn = (toggles: QuickSolverToggles): boolean => Object.values(toggles).some(Boolean);
 
 export const DEFAULT_SNAP_OPTIONS_TOGGLES: SnapOptionsToggles = { endpoint: false };
-
-export const anySnapOptionToggleOn = (toggles: SnapOptionsToggles): boolean => Object.values(toggles).some(Boolean);

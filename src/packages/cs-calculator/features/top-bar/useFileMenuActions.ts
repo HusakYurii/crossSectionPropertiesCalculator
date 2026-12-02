@@ -5,8 +5,8 @@ import type { NestedMenuLevel } from '@/shared/components/menu/menu.types';
 import { importExampleProject, importStoreData, loadProjectData } from '@packages-cs-calculator/store/persistence/storeDataImporter';
 import type { ImportResult } from '@packages-cs-calculator/store/persistence/storeDataImporter.types';
 import { EMPTY_PROJECT, exportStoreData } from '@packages-cs-calculator/store/persistence/storeDataExporter';
-import { getCompositeParts } from '@packages-cs-calculator/store/compositeParts';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import { remapShapesStoreDataForSolver } from '@packages-cs-calculator/store/shapesStoreDataForSolver';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import { compositeCrossSectionPropertiesSolver } from '@packages-cs-calculator/solvers';
 import { createReportSnapshot, saveReportSnapshot } from '@packages-cs-calculator/features/results-page';
 import { EXAMPLE_PROJECTS } from './exampleProjects';
@@ -18,12 +18,12 @@ import type { CsSectionAction, CsSectionDialogsState } from './useFileMenuAction
 type SectionMenuValue = CsSectionAction | 'examples';
 
 // undo/redo can bring deleted shapes back, so the history counts too
-function hasWorkToLose({ store, history }: CSCalculator) {
+function hasWorkToLose({ store, history }: Calculator) {
 	return Object.keys(store.geometry).length > 0 || history.canUndo.value || history.canRedo.value;
 }
 
 // after the next tick the View watchers have built the beams of the loaded project
-function emitProjectLoaded(calc: CSCalculator) {
+function emitProjectLoaded(calc: Calculator) {
 	nextTick(() => calc.events.emit('projectLoaded'));
 }
 
@@ -37,8 +37,8 @@ function notifyImport(result: ImportResult): boolean {
 	return false;
 }
 
-function showResults(calc: CSCalculator) {
-	const solved = compositeCrossSectionPropertiesSolver.solve(getCompositeParts(calc.store));
+function showResults(calc: Calculator) {
+	const solved = compositeCrossSectionPropertiesSolver.solve(remapShapesStoreDataForSolver(calc.store));
 	if (!solved.ok) {
 		toast.error(solved.error.message);
 		return;
@@ -60,7 +60,7 @@ function showResults(calc: CSCalculator) {
 }
 
 /** The Section submenu (acts on the active cross-section project) and the state of its dialogs */
-export function useFileMenuActions(getCalculator: () => CSCalculator | null) {
+export function useFileMenuActions(getCalculator: () => Calculator | null) {
 	const dialogs: CsSectionDialogsState = shallowReactive({
 		calculator: null,
 		isNewConfirmOpen: false,
@@ -100,22 +100,22 @@ export function useFileMenuActions(getCalculator: () => CSCalculator | null) {
 		dialogs.calculator = null;
 	}
 
-	function createNewSection(calc: CSCalculator) {
+	function createNewSection(calc: Calculator) {
 		loadProjectData(calc, EMPTY_PROJECT);
 		toast.info('New section created');
 	}
 
-	function importSection(calc: CSCalculator) {
+	function importSection(calc: Calculator) {
 		fileUploader.uploadJSON(async (file) => {
 			if (notifyImport(await importStoreData(calc, file))) emitProjectLoaded(calc);
 		});
 	}
 
-	async function openExample(calc: CSCalculator, id: ExampleProjectId) {
+	async function openExample(calc: Calculator, id: ExampleProjectId) {
 		if (notifyImport(await importExampleProject(calc, EXAMPLE_PROJECTS[id].load))) emitProjectLoaded(calc);
 	}
 
-	const ACTIONS_STRATEGIES: Record<CsSectionAction, (calc: CSCalculator) => void> = {
+	const ACTIONS_STRATEGIES: Record<CsSectionAction, (calc: Calculator) => void> = {
 		new: (calc) => {
 			if (hasWorkToLose(calc)) {
 				dialogs.calculator = calc;

@@ -2,7 +2,7 @@ export { crossSectionPolygonsBuilder } from './CrossSectionPolygonsBuilder';
 export { crossSectionPropertiesSolver } from './CrossSectionPropertiesSolver';
 export { femCrossSectionPropertiesSolver } from './FEMCrossSectionPropertiesSolver';
 export { compositeCrossSectionPropertiesSolver } from './CompositeCrossSectionPropertiesSolver';
-export type { CompositePart, CompositeSolveResult, CompositeSolveErrorCode } from './CompositeCrossSectionPropertiesSolver.types';
+export type { RemappedDataForSolver, CompositeSolveResult, CompositeSolveErrorCode } from './CompositeCrossSectionPropertiesSolver.types';
 export type { Result, SolverError, SolverErrorCode } from './errors.types';
 export { POLYGON_LIMITS } from './tolerances';
 export { isPointInPolygon } from '@packages-cs-calculator/math/polygonIntersectionMath';

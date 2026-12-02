@@ -5,7 +5,7 @@ import type { QuickSolverToggles, SnapOptionsToggles } from './viewToggles.types
 
 type UID = string;
 
-export type CSCalculatorSessionState = {
+export type SessionState = {
 	currentSelectedShapeID: string | null;
 	currentHoveredShapeID: string | null;
 	redrawId: number;
@@ -28,4 +28,4 @@ export type CSCalculatorSessionState = {
 }
 
 /** The part of the session state that is saved to the project file */
-export type PersistedSessionState = Pick<CSCalculatorSessionState, 'showRotationFor' | 'dimensionLabelOffsets' | 'compositeLabelOffsets'>;
+export type PersistedSessionState = Pick<SessionState, 'showRotationFor' | 'dimensionLabelOffsets' | 'compositeLabelOffsets'>;

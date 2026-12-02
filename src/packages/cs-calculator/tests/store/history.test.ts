@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { captureShape } from '@packages-cs-calculator/store/shapeRecord';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import { addShape, hollowTubeGeometry, keys, makeMesh, plain, resetProject, solidTubeGeometry } from './helpers';
 
-let calc: CSCalculator;
+let calc: Calculator;
 
 const removeShape = (uid: string) => {
 	calc.actions.removeGeometryData(uid);

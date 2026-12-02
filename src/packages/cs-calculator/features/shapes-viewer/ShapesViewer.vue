@@ -33,12 +33,12 @@ import { AXIS_STYLE, CANVAS_FONT } from '@packages-cs-calculator/canvas/constant
 import { MAIN_VIEW_FIT } from './constants.ts';
 
 import type { Point } from '@packages-cs-calculator/types/geometry';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import { getHollowRectangleRingLengths } from '@packages-cs-calculator/solvers';
 import { useDimensionsWithTextLabelEdit, EDITOR_MIN_WIDTH } from './composables/useDimensionsWithTextLabelEdit.ts';
 import { useQuickSolverOverlays } from './composables/useQuickSolverOverlays.ts';
 
-const calc = useCSCalculator();
+const calc = injectCalculatorData();
 const { store, history, session, events } = calc;
 const { updateGeometryExtraData, setShapePosition, setSelectedShapeID } = calc.actions;
 

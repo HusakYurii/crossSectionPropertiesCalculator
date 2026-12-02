@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import CreateShapesMenu from './CreateShapesMenu.vue';
 import EditMenu from './EditMenu.vue';
 import FileMenu from './FileMenu.vue';
 
 // the top bar of a cross-section tab; the app puts its Help menu in the `help` slot
-defineProps<{ calculator: CSCalculator; inert: boolean }>()
+defineProps<{ calculator: Calculator; inert: boolean }>()
 </script>
 
 <template>

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import trashIconRaw from './assets/trash.svg?raw';
 import editIconRaw from './assets/edit.svg?raw';
 import type { SHAPE_TYPES } from '@packages-cs-calculator/shapes/types/common.types';
 import { useListItemDrag } from './composables/useListItemDrag';
 import { useRenameListItem } from './composables/useRenameListItem';
 
-const { store, session, history, actions } = useCSCalculator();
+const { store, session, history, actions } = injectCalculatorData();
 const {
 	removeGeometryData, removeCrossSectionProperties, removeCrossSectionPolygon, removeCrossSectionMesh, removeGeometryExtraData,
 	setGeometryOrder, updateGeometryExtraData, setSelectedShapeID, setHoveredShapeID, removeShapeSessionState, openSectionModal,

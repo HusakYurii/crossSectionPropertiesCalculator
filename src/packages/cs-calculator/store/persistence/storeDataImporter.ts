@@ -1,10 +1,10 @@
 import { markRaw } from 'vue';
 import { PROJECT_SOURCE } from "./projectFile";
 import type { ProjectFile, ProjectState } from "./projectFile";
-import type { CSCalculator } from "../createCSCalculator.types";
-import type { PersistedSessionState } from "../csCalculatorSessionState.types";
+import type { Calculator } from "../createCalculator.types";
+import type { PersistedSessionState } from "../sessionState.types";
 import type { DimensionLabelOffsetKey } from "@packages-cs-calculator/types/dimensionLabels";
-import type { ImportResult, ReadProjectResult } from "./storeDataImporter.types";
+import type { ImportResult } from "./storeDataImporter.types";
 
 type NormalizedProject = {
     state: ProjectState;
@@ -61,7 +61,7 @@ const readProject = (data: Record<string, any>): NormalizedProject => ({
     },
 })
 
-const replaceStoreData = ({ store, actions }: CSCalculator, state: Partial<ProjectState>) => {
+const replaceStoreData = ({ store, actions }: Calculator, state: Partial<ProjectState>) => {
     actions.resetStore();
     Object.assign(store.geometry, state.geometry);
     actions.ensureHatchAngles();
@@ -74,7 +74,7 @@ const replaceStoreData = ({ store, actions }: CSCalculator, state: Partial<Proje
     }
 }
 
-const replaceSessionData = ({ session, actions }: CSCalculator, persisted: PersistedSessionState) => {
+const replaceSessionData = ({ session, actions }: Calculator, persisted: PersistedSessionState) => {
     for (const key of Object.keys(session.showRotationFor)) {
         delete session.showRotationFor[key];
     }
@@ -95,7 +95,7 @@ const replaceSessionData = ({ session, actions }: CSCalculator, persisted: Persi
     session.viewTransform = null;
 }
 
-export const loadProjectData = (calc: CSCalculator, data: unknown): 'ok' | 'invalid' => {
+export const loadProjectData = (calc: Calculator, data: unknown): 'ok' | 'invalid' => {
     if (!isStoreDataValid(data)) {
         return 'invalid';
     }
@@ -108,7 +108,7 @@ export const loadProjectData = (calc: CSCalculator, data: unknown): 'ok' | 'inva
     return 'ok';
 }
 
-export const importExampleProject = async (calc: CSCalculator, load: () => Promise<unknown>): Promise<ImportResult> => {
+export const importExampleProject = async (calc: Calculator, load: () => Promise<unknown>): Promise<ImportResult> => {
     try {
         // the module's JSON object is cached and the store mutates what it is given, so load a copy
         return loadProjectData(calc, structuredClone(await load()));
@@ -117,7 +117,7 @@ export const importExampleProject = async (calc: CSCalculator, load: () => Promi
     }
 }
 
-export const importStoreData = async (calc: CSCalculator, file: File | undefined): Promise<ImportResult> => {
+export const importStoreData = async (calc: Calculator, file: File | undefined): Promise<ImportResult> => {
     if (!file) {
         return 'no-file';
     }
@@ -133,17 +133,4 @@ export const importStoreData = async (calc: CSCalculator, file: File | undefined
 /** the data as a project file, or null when it is not one */
 export const parseProjectData = (data: unknown): ProjectFile | null => {
     return isStoreDataValid(data) ? (data as unknown as ProjectFile) : null;
-}
-
-/** Reads and validates a picked project file without loading it anywhere */
-export const readProjectFile = async (file: File | undefined): Promise<ReadProjectResult> => {
-    if (!file) {
-        return { ok: false, error: 'no-file' };
-    }
-    try {
-        const project = parseProjectData(JSON.parse(await file.text()));
-        return project ? { ok: true, project } : { ok: false, error: 'invalid' };
-    } catch (error) {
-        return { ok: false, error: 'parse-error' };
-    }
 }

@@ -1,5 +1,5 @@
 import type { Point } from "@packages-cs-calculator/types/geometry";
-import type { CSCalculatorState } from "@packages-cs-calculator/store/createCSCalculator.types";
+import type { CalculatorState } from "@packages-cs-calculator/store/createCalculator.types";
 import type { ArrowAxis, DimensionSource } from "@packages-cs-calculator/canvas";
 import type { DimensionLabelOffsetKey } from "@packages-cs-calculator/types/dimensionLabels";
 
@@ -10,10 +10,10 @@ import type { DimensionLabelOffsetKey } from "@packages-cs-calculator/types/dime
 export class CompositeCentroidDimensionSource implements DimensionSource {
 	readonly id = 'section-centroid';
 
-	private _calc: CSCalculatorState;
+	private _calc: CalculatorState;
 	private _position: Point | undefined;
 
-	constructor(calc: CSCalculatorState) {
+	constructor(calc: CalculatorState) {
 		this._calc = calc;
 	}
 

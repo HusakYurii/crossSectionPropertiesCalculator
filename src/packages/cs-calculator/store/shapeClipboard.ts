@@ -2,7 +2,7 @@ import { ref } from 'vue';
 import { copyPlainData } from '@/shared/utils/plainData';
 import { captureShape, writeShape } from './shapeRecord';
 import type { ShapeRecord } from './shapeRecord.types';
-import type { CSCalculator } from './createCSCalculator.types';
+import type { Calculator } from './createCalculator.types';
 import { getUID } from './store';
 
 /** How far a pasted shape lands from the one it was copied from, in x and y (world units, mm). Each repeated paste steps one more */
@@ -19,13 +19,13 @@ let pasteCount = 0;
 // the menu needs to know whether Paste has something to paste
 export const hasClipboard = ref(false);
 
-const getSelectedShapeUID = ({ session, store }: CSCalculator) => {
+const getSelectedShapeUID = ({ session, store }: Calculator) => {
 	const uid = session.currentSelectedShapeID;
 	return uid && uid in store.geometry ? uid : null;
 }
 
 /** Takes a copy of the selected shape as it is now, so a later edit or delete of the original does not change it */
-export const copySelectedShape = (calc: CSCalculator): boolean => {
+export const copySelectedShape = (calc: Calculator): boolean => {
 	const uid = getSelectedShapeUID(calc);
 	if (!uid) {
 		return false;
@@ -37,7 +37,7 @@ export const copySelectedShape = (calc: CSCalculator): boolean => {
 }
 
 /** Adds a copy of `source` moved by `step` paste offsets, selects it and makes it one undo step */
-const addShapeCopy = (calc: CSCalculator, source: ShapeRecord, step: number) => {
+const addShapeCopy = (calc: Calculator, source: ShapeRecord, step: number) => {
 	const { store, actions, history } = calc;
 	// getUID is based on the clock, so two pastes in the same millisecond could get the same id
 	let uid = getUID();
@@ -64,7 +64,7 @@ const addShapeCopy = (calc: CSCalculator, source: ShapeRecord, step: number) => 
 	history.commit();
 }
 
-export const pasteShape = (calc: CSCalculator): boolean => {
+export const pasteShape = (calc: Calculator): boolean => {
 	if (!clipboard || calc.history.isBlocked()) {
 		return false;
 	}
@@ -74,7 +74,7 @@ export const pasteShape = (calc: CSCalculator): boolean => {
 }
 
 /** Copies the selected shape and pastes it in one go, leaving the clipboard as it was */
-export const duplicateSelectedShape = (calc: CSCalculator): boolean => {
+export const duplicateSelectedShape = (calc: Calculator): boolean => {
 	const uid = getSelectedShapeUID(calc);
 	if (!uid || calc.history.isBlocked()) {
 		return false;

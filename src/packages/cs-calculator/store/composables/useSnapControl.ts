@@ -1,11 +1,11 @@
 import { computed } from 'vue';
 import { SNAP } from '@packages-cs-calculator/math/snap';
 import type { SnapStep } from '@packages-cs-calculator/math/snap';
-import { useCSCalculator } from '../csCalculatorContext';
+import { injectCalculatorData } from '../calculatorContextData';
 
 /** the snap setting in the session state, shaped for the snap control */
 export function useSnapControl() {
-	const { session, actions } = useCSCalculator();
+	const { session, actions } = injectCalculatorData();
 	const enabled = computed(() => session.snapping.enabled);
 
 	const step = computed<SnapStep>({

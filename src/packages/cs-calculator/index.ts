@@ -5,8 +5,8 @@ export { default as CsHelpPages } from './features/help-docs/HelpPages.vue';
 export { CS_INFO_TOPICS } from './store/ui/infoTopics';
 export type { CsInfoTopic } from './store/ui/infoTopics';
 export { bootReport } from './bootReport';
-export { createCSCalculator } from './store/createCSCalculator';
-export type { CSCalculator } from './store/createCSCalculator.types';
+export { createCalculator as createCSCalculator } from './store/createCalculator';
+export type { Calculator as CSCalculator } from './store/createCalculator.types';
 export type { ProjectFile } from './store/persistence/projectFile';
 // the app project file holds one project file per cross-section project
 export { buildProjectFile as buildCsProjectFile } from './store/persistence/storeDataExporter';

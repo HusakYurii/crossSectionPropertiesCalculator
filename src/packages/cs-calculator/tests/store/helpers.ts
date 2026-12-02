@@ -5,11 +5,11 @@ import type { CrossSectionProperties } from '@packages-cs-calculator/types/secti
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import type { Triangle } from '@packages-cs-calculator/types/mesh';
 import { EMPTY_CROSS_SECTION_PROPERTIES } from '@packages-cs-calculator/types/sectionProperties';
-import { createCSCalculator } from '@packages-cs-calculator/store/createCSCalculator';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import { createCalculator } from '@packages-cs-calculator/store/createCalculator';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 
 /** A fresh empty calculator instance (its own store, session and history); every test starts from one */
-export const resetProject = (): CSCalculator => createCSCalculator({ id: 'test', name: 'Test' });
+export const resetProject = (): Calculator => createCalculator({ id: 'test', name: 'Test' });
 
 // the defaults of the forms' getDefault()
 export const rectGeometry = (): RectangleGeometry => ({ type: 'RECTANGLE', isNegative: false, rotation: 0, w: 50, h: 100, r: 4 });
@@ -30,7 +30,7 @@ type AddShapeOptions = {
 };
 
 /** Adds a shape through the store functions (the way the section editor does) and by default commits one history step */
-export const addShape = (calc: CSCalculator, uid: string, options: AddShapeOptions = {}) => {
+export const addShape = (calc: Calculator, uid: string, options: AddShapeOptions = {}) => {
 	calc.actions.addGeometryExtraData({ uid, data: { name: options.name ?? `Shape ${uid}`, position: options.position ?? { x: 0, y: 0 } } });
 	calc.actions.addGeometryData({ uid, data: options.geometry ?? rectGeometry() });
 	calc.actions.addCrossSectionPolygon({ uid, data: makePolygon() });
@@ -48,4 +48,4 @@ export const addShape = (calc: CSCalculator, uid: string, options: AddShapeOptio
 
 export const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
-export const keys = (calc: CSCalculator) => Object.keys(calc.store.geometry);
+export const keys = (calc: Calculator) => Object.keys(calc.store.geometry);

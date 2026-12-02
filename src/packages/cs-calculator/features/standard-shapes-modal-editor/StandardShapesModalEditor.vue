@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onBeforeUnmount, type Component } from 'vue';
 import type { ShapeType } from '@packages-cs-calculator/shapes/types/common.types';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import { useAppInfoPanelAPI } from '@/shared/composables/useAppInfoPanelAPI';
 import type { CsInfoTopic } from '@packages-cs-calculator/store/ui/infoTopics';
 import { CS_INFO_TOPICS } from '@packages-cs-calculator/store/ui/infoTopics';
@@ -25,7 +25,7 @@ import type { SectionFormExpose } from './sectionForm.types';
 
 const appInfoPanelAPI = useAppInfoPanelAPI<CsInfoTopic>();
 
-const calc = useCSCalculator();
+const calc = injectCalculatorData();
 const { store, history } = calc;
 const sectionModalState = calc.ui.sectionModal;
 const { closeSectionModal } = calc.actions;

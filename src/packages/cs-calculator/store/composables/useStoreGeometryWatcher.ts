@@ -1,11 +1,11 @@
 import { reactive, watch } from "vue";
-import { useCSCalculator } from "../csCalculatorContext";
+import { injectCalculatorData } from "../calculatorContextData";
 import type { Geometry } from "@packages-cs-calculator/shapes/types/common.types";
 import type { WatchStoreGeometryProps } from "./useStoreGeometryWatcher.types";
 
 export const useStoreGeometryWatcher = <T extends Geometry>(props: WatchStoreGeometryProps, getDefault: () => T) => {
 
-	const { store } = useCSCalculator();
+	const { store } = injectCalculatorData();
 	const geometry = reactive<T>(getDefault());
 
 	watch(

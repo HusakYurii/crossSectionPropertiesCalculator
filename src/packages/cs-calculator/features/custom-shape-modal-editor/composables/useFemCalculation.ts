@@ -4,14 +4,14 @@ import type { CustomShapeGeometry } from '@packages-cs-calculator/shapes/types/C
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import { EMPTY_CROSS_SECTION_PROPERTIES, type CrossSectionProperties } from '@packages-cs-calculator/types/sectionProperties';
 import { copyPlainData, isSamePlainData } from '@/shared/utils/plainData';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import { POLYGON_LIMITS, crossSectionPolygonsBuilder, femCrossSectionPropertiesSolver } from '@packages-cs-calculator/solvers';
 import type { FEMMeshOptions } from '@packages-cs-calculator/types/femMeshOptions';
 import type { Triangle } from '@packages-cs-calculator/types/mesh';
 
 /** the FEM results of the custom shape (and whether they still belong to the points on screen) */
 export function useFemCalculation(geometry: CustomShapeGeometry, selectedShapeUID: string | null) {
-	const { store } = useCSCalculator();
+	const { store } = injectCalculatorData();
 	const stored = selectedShapeUID ? store.crossSectionProperties[selectedShapeUID] : undefined;
 	const storedPolygon = selectedShapeUID ? store.crossSectionPolygon[selectedShapeUID] : undefined;
 	const crossSectionProperties = ref<CrossSectionProperties>(

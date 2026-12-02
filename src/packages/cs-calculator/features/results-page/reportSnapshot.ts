@@ -1,6 +1,6 @@
 import { buildProjectFile } from '@packages-cs-calculator/store/persistence/storeDataExporter';
 import type { ProjectFile } from '@packages-cs-calculator/store/persistence/projectFile';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import type { ReportSnapshot } from './reportSnapshot.types';
 
 const KEY_PREFIX = 'cspc-report:';
@@ -10,7 +10,7 @@ const KEEP_LAST = 3;
 const roundCoordinate = (value: number) => Math.round(value * 1000) / 1000;
 
 /** The project as the Export builds it, with the mesh coordinates rounded: the report only draws the meshes */
-export function createReportSnapshot(calc: CSCalculator): ReportSnapshot {
+export function createReportSnapshot(calc: Calculator): ReportSnapshot {
 	const { store } = calc;
 	const project = buildProjectFile(calc);
 

@@ -1,5 +1,5 @@
 import type { Point } from "@packages-cs-calculator/types/geometry";
-import type { CSCalculatorState } from "../createCSCalculator.types";
+import type { CalculatorState } from "../createCalculator.types";
 import type { ArrowAxis, DimensionSource } from '@packages-cs-calculator/canvas';
 import type { DimensionLabelOffsetKey } from "@packages-cs-calculator/types/dimensionLabels";
 
@@ -8,9 +8,9 @@ export class ShapeDimensionSource implements DimensionSource {
 	readonly id: string;
 	readonly shapeUid: string;
 
-	private _calc: CSCalculatorState;
+	private _calc: CalculatorState;
 
-	constructor(shapeUid: string, calc: CSCalculatorState) {
+	constructor(shapeUid: string, calc: CalculatorState) {
 		this.id = shapeUid;
 		this.shapeUid = shapeUid;
 		this._calc = calc;

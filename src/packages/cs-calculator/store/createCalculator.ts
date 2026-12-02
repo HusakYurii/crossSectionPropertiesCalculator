@@ -3,12 +3,12 @@ import type { ProjectFile } from './persistence/projectFile';
 import { loadProjectData } from './persistence/storeDataImporter';
 import { createEventBus } from '../services/EventBus';
 import { History } from './history';
-import { createSessionActions, createSessionState } from './csCalculatorSessionState';
+import { createSessionActions, createSessionState } from './sessionState';
 import { createStore, createStoreActions } from './store';
 import { createSectionModalActions, createSectionModalState } from './ui/sectionModal';
-import type { CSCalculator } from './createCSCalculator.types';
+import type { Calculator } from './createCalculator.types';
 
-type CreateCSCalculatorOptions = {
+type CreateCalculatorOptions = {
 	id: string;
 	name: string;
 	/** loaded right away; the history starts from it */
@@ -19,7 +19,7 @@ type CreateCSCalculatorOptions = {
  * Makes one cross-section calculator. Its store, session state, dialog state, history, events and hatch counter
  * are its own, so any number of them can live side by side.
  */
-export function createCSCalculator(options: CreateCSCalculatorOptions): CSCalculator {
+export function createCalculator(options: CreateCalculatorOptions): Calculator {
 	const store = createStore();
 	const session = createSessionState();
 	const sectionModal = createSectionModalState();
@@ -33,7 +33,7 @@ export function createCSCalculator(options: CreateCSCalculatorOptions): CSCalcul
 
 	// History and the event bus are classes with refs and callbacks: they must never be wrapped by Vue's reactive()
 	const history = markRaw(new History({ store, session, actions }));
-	const calc: CSCalculator = {
+	const calc: Calculator = {
 		id: options.id,
 		name: options.name,
 		store,

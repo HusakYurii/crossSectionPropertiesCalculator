@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCSCalculator } from '@packages-cs-calculator/store/createCSCalculator';
+import { createCalculator } from '@packages-cs-calculator/store/createCalculator';
 import { buildProjectFile } from '@packages-cs-calculator/store/persistence/storeDataExporter';
 import { loadProjectData } from '@packages-cs-calculator/store/persistence/storeDataImporter';
 import { copySelectedShape, pasteShape } from '@packages-cs-calculator/store/shapeClipboard';
@@ -7,8 +7,8 @@ import { addShape, keys, plain, resetProject } from './helpers';
 
 describe('calculator instances', () => {
 	it('two instances share no geometry, session or history stacks', () => {
-		const a = createCSCalculator({ id: 'a', name: 'A' });
-		const b = createCSCalculator({ id: 'b', name: 'B' });
+		const a = createCalculator({ id: 'a', name: 'A' });
+		const b = createCalculator({ id: 'b', name: 'B' });
 		addShape(a, 'one', { name: 'Only in A' });
 		a.actions.setSelectedShapeID('one');
 		a.actions.setShowHatching(false);
@@ -29,8 +29,8 @@ describe('calculator instances', () => {
 	});
 
 	it('each instance has its own hatch-angle counter', () => {
-		const a = createCSCalculator({ id: 'a', name: 'A' });
-		const b = createCSCalculator({ id: 'b', name: 'B' });
+		const a = createCalculator({ id: 'a', name: 'A' });
+		const b = createCalculator({ id: 'b', name: 'B' });
 		addShape(a, 'a1');
 		addShape(a, 'a2');
 		addShape(a, 'a3');
@@ -43,8 +43,8 @@ describe('calculator instances', () => {
 	});
 
 	it('undo in A does not touch B', () => {
-		const a = createCSCalculator({ id: 'a', name: 'A' });
-		const b = createCSCalculator({ id: 'b', name: 'B' });
+		const a = createCalculator({ id: 'a', name: 'A' });
+		const b = createCalculator({ id: 'b', name: 'B' });
 		addShape(a, 'a1');
 		addShape(b, 'b1');
 		addShape(b, 'b2');
@@ -62,8 +62,8 @@ describe('calculator instances', () => {
 	});
 
 	it('a shape copied in A pastes into B with a new uid', () => {
-		const a = createCSCalculator({ id: 'a', name: 'A' });
-		const b = createCSCalculator({ id: 'b', name: 'B' });
+		const a = createCalculator({ id: 'a', name: 'A' });
+		const b = createCalculator({ id: 'b', name: 'B' });
 		addShape(a, 'src', { name: 'Beam', position: { x: 5, y: 6 } });
 		a.actions.setSelectedShapeID('src');
 
@@ -83,8 +83,8 @@ describe('calculator instances', () => {
 	});
 
 	it('loadProjectData into A leaves B untouched', () => {
-		const a = createCSCalculator({ id: 'a', name: 'A' });
-		const b = createCSCalculator({ id: 'b', name: 'B' });
+		const a = createCalculator({ id: 'a', name: 'A' });
+		const b = createCalculator({ id: 'b', name: 'B' });
 		const source = resetProject();
 		addShape(source, 'x', { name: 'Loaded', showRotation: true });
 		const file = JSON.parse(JSON.stringify(buildProjectFile(source)));
@@ -103,11 +103,11 @@ describe('calculator instances', () => {
 		expect(b.history.canUndo.value).toBe(true);
 	});
 
-	it('a project given to createCSCalculator is loaded with an empty history', () => {
+	it('a project given to createCalculator is loaded with an empty history', () => {
 		const source = resetProject();
 		addShape(source, 'x');
 		const file = JSON.parse(JSON.stringify(buildProjectFile(source)));
-		const calc = createCSCalculator({ id: 'c', name: 'C', project: file });
+		const calc = createCalculator({ id: 'c', name: 'C', project: file });
 		expect(keys(calc)).toEqual(['x']);
 		expect(calc.history.canUndo.value).toBe(false);
 	});

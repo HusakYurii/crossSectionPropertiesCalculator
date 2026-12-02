@@ -2,13 +2,13 @@
 import ConfirmModal from '@/shared/components/modals/ConfirmModal.vue';
 import ConfirmSaveFileModal from '@/shared/components/modals/ConfirmSaveFileModal.vue';
 import MenuWithNestedDropDown from '@/shared/components/menu/MenuWithNestedDropDown.vue';
-import type { CSCalculator } from '@packages-cs-calculator/store/createCSCalculator.types';
+import type { Calculator } from '@packages-cs-calculator/store/createCalculator.types';
 import { DEFAULT_PROJECT_FILE_NAME } from '@packages-cs-calculator/store/persistence/storeDataExporter';
 
 import { useFileMenuActions } from './useFileMenuActions';
 
 // the menu is in the top bar, outside CsWorkspace, so the instance it works on comes as a prop
-const props = defineProps<{ calculator: CSCalculator }>();
+const props = defineProps<{ calculator: Calculator }>();
 
 const section = useFileMenuActions(() => props.calculator);
 </script>

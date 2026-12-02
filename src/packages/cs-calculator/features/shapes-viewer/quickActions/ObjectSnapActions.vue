@@ -2,7 +2,7 @@
 import endpointIconRaw from '../assets/endpoint.svg?raw';
 import objectSnapIconRaw from '../assets/object-snap.svg?raw';
 import type { SnapOptionToggleKey } from '@packages-cs-calculator/store/viewToggles.types';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 import { QuickToggleDropdown, toToggleOptions } from '@/shared/components/quickActions';
 
 // object snaps: a dropdown in the quick actions bar with toggles for the snaps of the main canvas
@@ -11,7 +11,7 @@ const SNAP_OPTION_CONFIG: Record<SnapOptionToggleKey, { label: string; icon: str
 };
 const SNAP_OPTIONS = toToggleOptions(SNAP_OPTION_CONFIG);
 
-const { session, actions: { toggleSnapOption } } = useCSCalculator();
+const { session, actions: { toggleSnapOption } } = injectCalculatorData();
 </script>
 
 <template>

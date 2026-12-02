@@ -1,7 +1,7 @@
 import { nextTick, ref, shallowRef } from 'vue';
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import type { DimensionsWithTextLabel } from '@packages-cs-calculator/canvas';
-import { useCSCalculator } from '@packages-cs-calculator/store/csCalculatorContext';
+import { injectCalculatorData } from '@packages-cs-calculator/store/calculatorContextData';
 
 type DimensionsWithTextLabelEditProps = {
 	worldToScreen: (point: Point) => Point;
@@ -13,7 +13,7 @@ const DECIMAL_PATTERN = /^[+-]?(\d+\.?\d*|\.\d+)$/;
 export const EDITOR_MIN_WIDTH = 72;
 
 export const useDimensionsWithTextLabelEdit = (props: DimensionsWithTextLabelEditProps) => {
-	const { store, history, actions } = useCSCalculator();
+	const { store, history, actions } = injectCalculatorData();
 	// the number editor over a dimension label; nothing is written to the store until it is applied
 	const editorInputRef = ref<HTMLInputElement | null>(null);
 	const editing = shallowRef<{ label: DimensionsWithTextLabel; prefill: string } | null>(null);

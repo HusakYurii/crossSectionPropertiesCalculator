@@ -1,12 +1,12 @@
 import { markRaw, toRaw } from 'vue';
 import { copyPlainData } from '@/shared/utils/plainData';
 import type { ShapeRecord } from './shapeRecord.types';
-import type { CSCalculatorState } from './createCSCalculator.types';
+import type { CalculatorState } from './createCalculator.types';
 
 type UID = string;
 
 // raw groups: no dependency tracking and no proxies while diffing
-const getStoreDataAsRaw = ({ store }: CSCalculatorState) => {
+const getStoreDataAsRaw = ({ store }: CalculatorState) => {
 	const raw = toRaw(store);
 	return {
 		geometry: toRaw(raw.geometry),
@@ -17,7 +17,7 @@ const getStoreDataAsRaw = ({ store }: CSCalculatorState) => {
 	};
 }
 
-const getSessionDataAsRaw = ({ session }: CSCalculatorState) => {
+const getSessionDataAsRaw = ({ session }: CalculatorState) => {
 	const raw = toRaw(session);
 	return {
 		showRotationFor: toRaw(raw.showRotationFor),
@@ -25,7 +25,7 @@ const getSessionDataAsRaw = ({ session }: CSCalculatorState) => {
 	};
 }
 
-export const captureShape = (calc: CSCalculatorState, uid: UID): ShapeRecord => {
+export const captureShape = (calc: CalculatorState, uid: UID): ShapeRecord => {
 	const groups = getStoreDataAsRaw(calc);
 	const session = getSessionDataAsRaw(calc);
 	const record: ShapeRecord = {
@@ -49,7 +49,7 @@ export const captureShape = (calc: CSCalculatorState, uid: UID): ShapeRecord => 
 }
 
 /** The store gets copies, because it edits its objects in place. Only the mesh is handed over as it is */
-export const writeShape = ({ store, session, actions }: CSCalculatorState, uid: UID, record: ShapeRecord) => {
+export const writeShape = ({ store, session, actions }: CalculatorState, uid: UID, record: ShapeRecord) => {
 	store.geometry[uid] = copyPlainData(record.geometry);
 	store.geometryExtra[uid] = copyPlainData(record.extra);
 	store.crossSectionProperties[uid] = copyPlainData(record.properties);
