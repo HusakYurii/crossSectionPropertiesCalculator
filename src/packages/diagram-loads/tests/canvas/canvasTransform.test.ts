@@ -1,16 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MathUtils, PerspectiveCamera, Vector3, type Vector2, type WebGLRenderer } from 'three';
+import { CanvasTransformService, getGridSpacing } from '@packages-diagram-loads/canvas/services/CanvasTransformService';
 import {
-	CanvasTransformService,
 	getCssPxPerUnitAt,
-	getGridSpacing,
+	getCssPxPerUnitForGridStep,
+	getDistanceForCssPxPerUnit,
 	getScalePoint,
-} from '@packages-diagram-loads/canvas/services/CanvasTransformService';
+} from '@packages-diagram-loads/canvas/viewportMath';
 import type { CanvasTransformState } from '@packages-diagram-loads/canvas/services/CanvasTransformService.types';
 import { getHorPlusFov } from '@packages-diagram-loads/canvas/core/ThreeScene';
 import { getScaleBarWidthPx } from '@packages-diagram-loads/canvas/primitives/ScaleBar';
-import { GRID } from '@packages-diagram-loads/canvas/constants/canvasInteraction';
-import { SCALE_BAR_STYLE } from '@packages-diagram-loads/canvas/constants/canvasStyle';
+import { GRID } from '@packages-diagram-loads/canvas/primitives/Grid3D';
+import { SCALE_BAR_STYLE } from '@packages-diagram-loads/canvas/primitives/ScaleBar';
 import type { UpdateCallback } from '@packages-diagram-loads/canvas/core/ThreeScene.types';
 
 const FOV = 75;
@@ -99,6 +100,39 @@ describe('getGridSpacing', () => {
 	});
 });
 
+describe('getCssPxPerUnitForGridStep', () => {
+	it('is a scale at which the grid picks that step, for every step of the ladder', () => {
+		for (const step of [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]) {
+			expect(getGridSpacing(getCssPxPerUnitForGridStep(step)).step).toBeCloseTo(step, 12);
+		}
+	});
+});
+
+describe('getDistanceForCssPxPerUnit', () => {
+	it('is the inverse of getCssPxPerUnitAt straight ahead', () => {
+		for (const zoom of [1, 2]) {
+			const camera = makeCamera(new Vector3(0, 0, 10), new Vector3());
+			camera.zoom = zoom;
+			const distance = getDistanceForCssPxPerUnit(camera, 14, 600);
+			camera.position.set(0, 0, distance);
+			camera.updateMatrixWorld();
+			expect(getCssPxPerUnitAt(camera, new Vector3(), 600)).toBeCloseTo(14, 9);
+		}
+	});
+
+	it('shows a 1 m scale bar at the distance for a 1 m step', () => {
+		const camera = makeCamera(new Vector3(0, 0, 10), new Vector3());
+		const distance = getDistanceForCssPxPerUnit(camera, getCssPxPerUnitForGridStep(1), 720);
+		camera.position.set(0, 0, distance);
+		camera.updateMatrixWorld();
+		expect(getGridSpacing(getCssPxPerUnitAt(camera, new Vector3(), 720)).step).toBe(1);
+	});
+
+	it('is NaN without a canvas height', () => {
+		expect(getDistanceForCssPxPerUnit(makeCamera(new Vector3(0, 0, 10), new Vector3()), 14, 0)).toBeNaN();
+	});
+});
+
 describe('getCssPxPerUnitAt', () => {
 	it('is H / (2 d tan(fov / 2)) straight ahead', () => {
 		const camera = makeCamera(new Vector3(0, 0, 10), new Vector3());
@@ -132,6 +166,7 @@ describe('getCssPxPerUnitAt', () => {
 });
 
 describe('getScalePoint', () => {
+	// the default axis is y: the XZ floor of the Y-up world
 	const scalePoint = (camera: Vector3, target: Vector3) => getScalePoint(camera, target, new Vector3());
 
 	it('is the target when the target lies on the floor', () => {
@@ -158,6 +193,38 @@ describe('getScalePoint', () => {
 		expect(scalePoint(new Vector3(0, 5, 0), new Vector3(0, 6, 1)).toArray()).toEqual([0, 6, 1]);
 		// grazing: the floor is 100 times the target's distance away
 		expect(scalePoint(new Vector3(0, 1, 0), new Vector3(0, 0.99, 10)).toArray()).toEqual([0, 0.99, 10]);
+	});
+});
+
+describe('getScalePoint on the XY plane (the Front view grid)', () => {
+	const scalePoint = (camera: Vector3, target: Vector3) => getScalePoint(camera, target, new Vector3(), 'z');
+
+	it('is the target when the target lies on the floor', () => {
+		const target = new Vector3(2, -3, 0);
+		expect(scalePoint(new Vector3(0, 10, 5), target)).toEqual(target);
+	});
+
+	it('follows the view ray through a raised target down to the floor', () => {
+		const point = scalePoint(new Vector3(0, 10, 5), new Vector3(0, 2, 1));
+		expect(point.x).toBeCloseTo(0, 12);
+		expect(point.y).toBeCloseTo(0, 12);
+		expect(point.z).toBe(0);
+	});
+
+	it('finds the floor from below it too', () => {
+		const point = scalePoint(new Vector3(0, 0, -2), new Vector3(0, 4, 2));
+		expect(point.toArray()).toEqual([0, 2, 0]);
+	});
+
+	it('falls back to the target when the ray misses the floor or meets it too far off', () => {
+		expect(scalePoint(new Vector3(0, 0, 5), new Vector3(0, 10, 5)).toArray()).toEqual([0, 10, 5]);
+		expect(scalePoint(new Vector3(0, 0, 5), new Vector3(0, 1, 6)).toArray()).toEqual([0, 1, 6]);
+		expect(scalePoint(new Vector3(0, 0, 1), new Vector3(0, 10, 0.99)).toArray()).toEqual([0, 10, 0.99]);
+	});
+
+	it('measures on the plane perpendicular to the given axis', () => {
+		const point = getScalePoint(new Vector3(5, 0, 0), new Vector3(1, 0, 0), new Vector3(), 'x');
+		expect(point.toArray()).toEqual([0, 0, 0]);
 	});
 });
 
@@ -205,7 +272,7 @@ describe('CanvasTransformService', () => {
 		} as unknown as WebGLRenderer;
 		const frameListeners = new Set<UpdateCallback>();
 		const service = new CanvasTransformService({
-			camera,
+			getCamera: () => camera,
 			renderer,
 			getTarget: () => target,
 			onUpdate: (callback) => {

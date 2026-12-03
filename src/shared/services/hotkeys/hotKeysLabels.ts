@@ -6,6 +6,7 @@ export const MAC_HOT_KEYS_LABELS: Record<HotKeyId, string> = {
 	copy: '⌘C',
 	paste: '⌘V',
 	duplicate: '⌘D',
+	exitView: 'Esc',
 };
 
 export const WINDOWS_HOT_KEYS_LABELS: Record<HotKeyId, string> = {
@@ -14,4 +15,5 @@ export const WINDOWS_HOT_KEYS_LABELS: Record<HotKeyId, string> = {
 	copy: 'Ctrl+C',
 	paste: 'Ctrl+V',
 	duplicate: 'Ctrl+D',
+	exitView: 'Esc',
 };

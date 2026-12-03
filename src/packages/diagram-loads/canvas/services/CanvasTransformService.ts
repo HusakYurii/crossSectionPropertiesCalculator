@@ -1,61 +1,25 @@
-import { MathUtils, Vector2, Vector3, type PerspectiveCamera, type WebGLRenderer } from 'three';
+import { Vector2, Vector3, type WebGLRenderer } from 'three';
 import type { Service } from '@/shared/types/service';
 import type { OnUpdate, Unsubscribe } from '../core/ThreeScene.types';
-import { GRID, WORLD_UNIT } from '../constants/canvasInteraction';
+import type { GridAxis } from '../primitives/Grid3D.types';
+import { GRID } from '../primitives/Grid3D';
 import type { CanvasTransformState, GridSpacing, ViewChangeCallback } from './CanvasTransformService.types';
+import { getCssPxPerUnitAt, getScalePoint } from '../viewportMath';
+import type { ViewCamera } from '../viewportMath.types';
+
+/** One world unit of a 3D view is 1 m (the cs-calculator canvas works in mm). */
+export const WORLD_UNIT = 'm';
 
 type CanvasTransformServiceProps = {
-	camera: PerspectiveCamera;
+	/** the active camera, read every frame: the view switches between perspective and orthographic */
+	getCamera: () => ViewCamera;
 	renderer: WebGLRenderer;
 	/** the point the camera looks at (the orbit target): the scale is measured where the view through it meets the floor */
 	getTarget: () => Vector3;
 	onUpdate: OnUpdate;
+	/** the axis the floor grid is perpendicular to, read every frame; the scale is measured on that plane. Defaults to y */
+	getFloorAxis?: () => GridAxis;
 };
-
-const _forward = new Vector3();
-const _toPoint = new Vector3();
-
-/**
- * CSS px per world unit at `point`, for a perspective camera: how big a world unit at that depth, lying parallel to the
- * screen, appears on screen. The 3D counterpart of the 2D canvas zoom. `viewportHeight` is the CSS height of the canvas.
- * Measured by the depth along the view direction, not the straight distance: a point off the screen center is no
- * bigger on screen than one at its depth in the middle. NaN for a point on or behind the camera plane.
- */
-export function getCssPxPerUnitAt(camera: PerspectiveCamera, point: Vector3, viewportHeight: number): number {
-	// getWorldDirection updates the world matrix first, so it sees where the orbit controls just turned the camera
-	const depth = camera.getWorldDirection(_forward).dot(_toPoint.subVectors(point, camera.position));
-	if (!(depth > 0)) {
-		return NaN;
-	}
-	// the world height the view shows at the point's depth
-	const visibleHeight = (2 * depth * Math.tan(MathUtils.degToRad(camera.fov) / 2)) / camera.zoom;
-	return viewportHeight / visibleHeight;
-}
-
-/**
- * past this many times the target's distance, a floor hit is too far off to measure the scale at (the view grazes
- * the floor), and the target itself is used
- */
-const MAX_FLOOR_HIT_FACTOR = 10;
-
-/**
- * Where the scale is measured: the point where the view ray through `target` meets the floor (y = 0), so the scale bar
- * and the grid spacing describe the floor in the middle of the screen even when the target was panned off the floor.
- * Falls back to the target when the ray does not reach the floor (it runs parallel to it, away from it, or meets it
- * too far off). Writes into `out`.
- */
-export function getScalePoint(cameraPosition: Vector3, target: Vector3, out: Vector3): Vector3 {
-	const dirY = target.y - cameraPosition.y;
-	// the fraction of the camera-to-target vector at which the ray crosses y = 0: 1 when the target is on the floor
-	const t = -cameraPosition.y / dirY;
-	if (!Number.isFinite(t) || t <= 0 || t > MAX_FLOOR_HIT_FACTOR) {
-		return out.copy(target);
-	}
-	out.subVectors(target, cameraPosition).multiplyScalar(t).add(cameraPosition);
-	// exactly on the floor, whatever the rounding
-	out.y = 0;
-	return out;
-}
 
 /**
  * Grid spacing that follows the zoom: the smallest value of the 1-2-5 ladder (0.01, 0.02, 0.05, 0.1 ... 1, 2, 5, 10 ...,
@@ -94,17 +58,18 @@ export function getGridSpacing(cssPxPerUnit: number): GridSpacing {
 
 /**
  * Knows what the 3D view shows on screen: the scale (CSS px per world unit where the view meets the floor, see
- * getScalePoint), the grid spacing that
+ * getScalePoint; the same everywhere with the orthographic camera of the side views), the grid spacing that
  * follows it, and the unit. It measures once per frame, after the orbit controls moved the camera, and tells its
  * listeners, so the grid, the scale bar and anything else that follows the zoom read the same numbers.
  * Add it to the scene after the orbit controls, so it sees this frame's camera.
  * The input itself (rotate, pan, zoom) is the OrbitControlsService's.
  */
 export class CanvasTransformService implements Service {
-	private _camera: PerspectiveCamera;
+	private _getCamera: () => ViewCamera;
 	private _renderer: WebGLRenderer;
 	private _getTarget: () => Vector3;
 	private _onUpdate: OnUpdate;
+	private _getFloorAxis: () => GridAxis;
 	private _unsubscribeUpdate: Unsubscribe | null = null;
 	private _listeners = new Set<ViewChangeCallback>();
 	private _viewportSize = new Vector2();
@@ -122,10 +87,11 @@ export class CanvasTransformService implements Service {
 	};
 
 	constructor(props: CanvasTransformServiceProps) {
-		this._camera = props.camera;
+		this._getCamera = props.getCamera;
 		this._renderer = props.renderer;
 		this._getTarget = props.getTarget;
 		this._onUpdate = props.onUpdate;
+		this._getFloorAxis = props.getFloorAxis ?? (() => 'y');
 	}
 
 	/** the current scale, grid spacing and units */
@@ -159,14 +125,15 @@ export class CanvasTransformService implements Service {
 
 	/** CSS px per world unit at any point of the world, for objects that keep their size on screen away from the target */
 	getCssPxPerUnitAt(point: Vector3): number {
-		return getCssPxPerUnitAt(this._camera, point, this._state.viewportHeight);
+		return getCssPxPerUnitAt(this._getCamera(), point, this._state.viewportHeight);
 	}
 
 	private _measure = (): void => {
 		// the CSS size the renderer was given, not rounded like clientWidth/clientHeight
 		const { x: width, y: height } = this._renderer.getSize(this._viewportSize);
-		const scalePoint = getScalePoint(this._camera.position, this._getTarget(), this._scalePoint);
-		const cssPxPerUnit = getCssPxPerUnitAt(this._camera, scalePoint, height);
+		const camera = this._getCamera();
+		const scalePoint = getScalePoint(camera.position, this._getTarget(), this._scalePoint, this._getFloorAxis());
+		const cssPxPerUnit = getCssPxPerUnitAt(camera, scalePoint, height);
 		const state = this._state;
 
 		state.viewportWidth = width;

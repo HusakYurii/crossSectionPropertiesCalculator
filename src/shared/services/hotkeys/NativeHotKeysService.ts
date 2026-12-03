@@ -65,6 +65,9 @@ export const HOT_KEYS: Record<HotKeyId, HotKeyDefinition> = {
 	duplicate: {
 		matches: (e) => isPlainModLetter(e, 'd', 'KeyD'),
 	},
+	exitView: {
+		matches: (e) => e.key === 'Escape' && !hasModKey(e) && !e.altKey && !e.shiftKey && !e.repeat && !isImeComposing(e),
+	},
 };
 
 const HOT_KEY_IDS = Object.keys(HOT_KEYS) as HotKeyId[];

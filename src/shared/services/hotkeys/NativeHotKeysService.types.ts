@@ -1,4 +1,4 @@
-export type HotKeyId = 'undo' | 'redo' | 'copy' | 'paste' | 'duplicate';
+export type HotKeyId = 'undo' | 'redo' | 'copy' | 'paste' | 'duplicate' | 'exitView';
 
 /**
  * Returning `false` means "not handled": the event is left alone and the browser keeps its behaviour

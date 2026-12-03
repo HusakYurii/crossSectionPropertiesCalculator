@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createAppState } from '@/app/state/appState';
 import { AppHistory } from '@/app/history/AppHistory';
 import { nextNumberedName } from '@/shared/utils/numberedName';
-import { createCSCalculator } from '@packages-cs-calculator/store/createCSCalculator';
+import { createCSCalculator } from '@packages-cs-calculator/index';
 import { addShape } from '@packages-cs-calculator/tests/store/helpers';
 
 // the real calculator factory (it needs no .vue file), with a fresh app history per test

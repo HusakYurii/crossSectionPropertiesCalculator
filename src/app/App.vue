@@ -4,7 +4,7 @@ import TopPanel from './features/top-bar/TopPanel.vue';
 import HelpMenu from './features/top-bar/HelpMenu.vue';
 import AppTabs from './AppTabs.vue';
 import { CsTopPanel, CSCalculatorWorkspace } from '@packages-cs-calculator/index';
-import { DiagramWorkspace } from '@packages-diagram-loads/index';
+import { DiagramAndLoadsWorkspace } from '@packages-diagram-loads/index';
 import { APP_INFO_PANEL_API_KEY } from '@/shared/types/appInfoPanelAPI';
 import type { AppInfoPanelAPI } from '@/shared/types/appInfoPanelAPI';
 import type { InfoTopic } from '@/app/state/ui/infoTopics';
@@ -60,8 +60,9 @@ onUnmounted(() => nativeHotKeysService.deactivate());
 			</template>
 		</TopPanel>
 
-		<DiagramWorkspace v-if="appState.session.activeTabID === DIAGRAM_TAB" v-model:panel-width="diagramPanelWidth"
-			:items="diagramItems" @open="state.openCsTab" @create="state.createCsProject($event)" />
+		<DiagramAndLoadsWorkspace v-if="appState.session.activeTabID === DIAGRAM_TAB"
+			v-model:panel-width="diagramPanelWidth" :items="diagramItems" @open="state.openCsTab"
+			@create="state.createCsProject($event)" />
 		<CSCalculatorWorkspace v-else-if="activeCalculator" :key="activeCalculator.id" :calculator="activeCalculator" />
 
 		<AppTabs />

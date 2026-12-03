@@ -1,6 +1,17 @@
 import type { Vector3 } from 'three';
-import { GRID_SNAP } from './constants/canvasInteraction';
 import type { GridSnapSetting } from './gridSnap.types';
+
+/**
+ * Grid snap of the 3D views, in world units (m), like the snap of the cs-calculator canvas (in mm there). Every step is
+ * a value of the grid's 1-2-5 ladder (see getGridSpacing), so it is always a spacing the grid can show.
+ */
+export const GRID_SNAP = {
+	/** the steps the user can pick, in m, largest first */
+	STEPS: [5, 1, 0.5, 0.1, 0.05, 0.01],
+	DEFAULT_STEP: 1,
+	/** decimals kept when snapping is off and after snapping: 1 mm, a tenth of the finest grid step (GRID.MIN_STEP) */
+	FREE_DECIMALS: 3,
+} as const;
 
 /** rounds to the given number of decimal places; `|| 0` turns -0 into 0, so a point never shows up as "-0" */
 function roundTo(value: number, decimals: number): number {

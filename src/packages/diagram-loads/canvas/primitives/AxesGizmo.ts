@@ -1,16 +1,22 @@
-import { Vector3 } from 'three';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import type { CanvasTransformService } from '../services/CanvasTransformService';
-import { AXES_GIZMO_STYLE } from '../constants/canvasStyle';
+import { GRID } from './Grid3D';
 
-// unit length, so the scale is the length of each axis in world units
+/** The axes gizmo at the world origin. */
+const AXES_GIZMO_STYLE = {
+	/** the width of each axis line, in CSS px */
+	LINE_WIDTH_PX: 1,
+} as const;
+
+// each axis spans the grid edge to edge, through the origin, so it takes the place of the grid's center line
+const HALF = GRID.SIZE / 2;
+
 // prettier-ignore
 const AXES_POSITIONS = [
-	0, 0, 0, 1, 0, 0,
-	0, 0, 0, 0, 1, 0,
-	0, 0, 0, 0, 0, 1,
+	-HALF, 0, 0, HALF, 0, 0,
+	0, -HALF, 0, 0, HALF, 0,
+	0, 0, -HALF, 0, 0, HALF,
 ];
 
 // the same colours as three's AxesHelper: X red, Y green, Z blue
@@ -22,17 +28,15 @@ const AXES_COLORS = [
 ];
 
 /**
- * The X (red), Y (green) and Z (blue) axes at the world origin, kept the same size on screen (AXES_GIZMO_STYLE.SIZE_PX)
- * whatever the zoom, like a 2D overlay would be. Call `update` on every frame; it scales the gizmo by the zoom at its
- * own position, not at the orbit target, so it stays the same size wherever the camera looks.
+ * The X (red), Y (green) and Z (blue) axes through the world origin, as long as the grid is wide (GRID.SIZE), so in
+ * whatever plane the grid lies, the two axes in it run along its whole center lines. Grid3D leaves those two lines
+ * out, so the axes are not drawn into them. Fixed in the world like the grid: it needs no update on zoom.
  *
  * Drawn as fat lines (LineSegments2) rather than an AxesHelper, because WebGL ignores `linewidth` on plain lines and
  * always draws them 1px wide. LineSegments2 sets the material's resolution from the renderer's viewport before each
  * render, so the width stays in CSS px.
  */
 export class AxesGizmo extends LineSegments2 {
-	private _worldPosition = new Vector3();
-
 	constructor() {
 		const geometry = new LineSegmentsGeometry();
 		geometry.setPositions(AXES_POSITIONS);
@@ -42,14 +46,5 @@ export class AxesGizmo extends LineSegments2 {
 			vertexColors: true,
 		});
 		super(geometry, material);
-	}
-
-	/** call on every view change; the scale is measured at the gizmo's own position, not at the orbit target */
-	update(transform: CanvasTransformService): void {
-		const cssPxPerUnit = transform.getCssPxPerUnitAt(this.getWorldPosition(this._worldPosition));
-		if (!Number.isFinite(cssPxPerUnit) || cssPxPerUnit <= 0) {
-			return;
-		}
-		this.scale.setScalar(AXES_GIZMO_STYLE.SIZE_PX / cssPxPerUnit);
 	}
 }

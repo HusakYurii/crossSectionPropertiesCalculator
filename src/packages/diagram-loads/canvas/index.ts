@@ -1,4 +1,8 @@
 export * from './core/ThreeScene';
+export * from './core/ViewCameras';
+export * from './viewportMath';
+export * from './services/WorkPlanePicker';
+export * from './services/PlanePanService';
 export * from './services/OrbitControlsService';
 export * from './services/CanvasTransformService';
 export * from './primitives/Grid3D';
@@ -6,7 +10,12 @@ export * from './primitives/ScaleBar';
 export * from './primitives/AxesGizmo';
 export * from './canvasViewActions';
 export * from './gridSnap';
+export * from './cameraMath';
+export * from './core/BaseRaycaster';
 // types: explicit, type-only re-exports of the sibling .types.ts files
 export type { UpdateCallback, Unsubscribe, OnUpdate } from './core/ThreeScene.types';
 export type { CanvasTransformState, GridSpacing, ViewChangeCallback } from './services/CanvasTransformService.types';
+export type { GridPlane, GridAxis } from './primitives/Grid3D.types';
+export type { BaseRaycasterProps } from './core/BaseRaycaster.types';
 export type { GridSnapStep, GridSnapSetting } from './gridSnap.types';
+export type { ViewCamera, ClientRect, Projection } from './viewportMath.types';

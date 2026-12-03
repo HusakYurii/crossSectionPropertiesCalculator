@@ -5,6 +5,8 @@ import { useEditorPanelsResize, RESIZE_TARGETS } from '@/shared/composables/useE
 import { useAppInfoPanelAPI } from '@/shared/composables/useAppInfoPanelAPI';
 import { nextNumberedName } from '@/shared/utils/numberedName';
 import FreeBodyDiagramViewer from './features/free-body-diagram-viewer/FreeBodyDiagramViewer.vue';
+import { diagramCalculator } from './store/state.ts';
+import { provideDiagramCalculator } from './store/calculatorContextData.ts';
 
 const props = defineProps<{
 	/** the cross-section sub-projects of the app project */
@@ -15,6 +17,8 @@ const emit = defineEmits<{
 	open: [id: string];
 	create: [name: string];
 }>();
+
+provideDiagramCalculator(diagramCalculator);
 
 const appInfoPanelAPI = useAppInfoPanelAPI();
 // the width lives in the app, so it survives this workspace being unmounted on a tab switch
@@ -51,8 +55,8 @@ function onCreateConfirm(name: string) {
 			</aside>
 		</div> -->
 	</div>
-	<PromptNameModal v-if="isCreateModalOpen" title="New Cross-section" label="Name" :initial-name="defaultName"
-		:on-confirm="onCreateConfirm" :on-reject="() => (isCreateModalOpen = false)" />
+	<!-- <PromptNameModal v-if="isCreateModalOpen" title="New Cross-section" label="Name" :initial-name="defaultName"
+		:on-confirm="onCreateConfirm" :on-reject="() => (isCreateModalOpen = false)" /> -->
 </template>
 
 <style scoped>

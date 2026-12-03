@@ -1,4 +1,4 @@
-import type { WORLD_UNIT } from '../constants/canvasInteraction';
+import type { WORLD_UNIT } from './CanvasTransformService';
 
 /** What the view shows on screen right now: the one source of the scale, the grid spacing and the units. */
 export type CanvasTransformState = {

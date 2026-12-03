@@ -10,9 +10,20 @@ import {
     ScaleBar,
     CanvasTransformService,
     createThreeViewActions,
+    getCssPxPerUnitForGridStep,
+    getScalePoint,
 } from '@packages-diagram-loads/canvas';
 import { ViewCube } from '@packages-diagram-loads/features/view-cube';
+import { AxisIndicator } from '@packages-diagram-loads/features/axis-indicator';
+import { DEFAULT_VIEW_DIRECTION, DEFAULT_SCALE_BAR_STEP, CameraControlsService } from '@packages-diagram-loads/features/services/camera-controls';
+import { ViewCubeInteractionService } from '@packages-diagram-loads/features/services/ViewCubeInteractionService';
+import { injectDiagramCalculator } from '@packages-diagram-loads/store/calculatorContextData';
+import { useHotKey } from '@/shared/composables/useHotKey';
+import { useAppInfoPanelAPI } from '@/shared/composables/useAppInfoPanelAPI';
 import { useGridSnapControl } from './useGridSnapControl';
+
+const calc = injectDiagramCalculator();
+const appInfoPanelAPI = useAppInfoPanelAPI();
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const canvasWrapperRef = ref<HTMLDivElement | null>(null);
@@ -24,13 +35,39 @@ let grid: Grid3D | undefined;
 let axesGizmo: AxesGizmo | undefined;
 let scaleBar: ScaleBar | undefined;
 let viewCube: ViewCube | undefined;
+let axisIndicator: AxisIndicator | undefined;
+let viewCubeInteraction: ViewCubeInteractionService | undefined;
+let cameraControls: CameraControlsService | undefined;
 let unsubscribeViewChange: (() => void) | undefined;
+// until the first resize the renderer reports the canvas default size (300 x 150), so the opening zoom waits for it
+let hasOpeningZoom = false;
+const _zoomPivot = new Vector3();
+
+/** "reset zoom" goes back to a 1 m scale bar, whatever the canvas size and the projection */
+const getResetScale = (): number => getCssPxPerUnitForGridStep(DEFAULT_SCALE_BAR_STEP);
+
+/** where the scale bar measures (the middle of the screen on the grid plane), so reset zoom is read there */
+const getZoomPivot = (): Vector3 => {
+    if (!scene || !orbitControls) {
+        return _zoomPivot.set(0, 0, 0);
+    }
+    return getScalePoint(scene.camera.position, orbitControls.controls.target, _zoomPivot, grid?.normalAxis ?? 'y');
+};
+
+/** the view opens at the reset zoom, on the first resize: only then are the canvas size and the camera aspect real */
+const applyOpeningZoom = () => {
+    if (hasOpeningZoom || !orbitControls) {
+        return;
+    }
+    hasOpeningZoom = true;
+    orbitControls.resetZoom();
+};
 
 const fitToScreen = () => {
     if (!scene || !orbitControls) {
         return;
     }
-    // the grid and the axes gizmo follow the zoom, so they are left out: fitting to them would zoom on every fit
+    // the grid and the axes span the whole floor, so they are left out: fitting to them would always zoom all the way out
     const box = new Box3();
     scene.scene.children.forEach((object) => {
         if (object !== grid && object !== axesGizmo) {
@@ -49,53 +86,75 @@ onMounted(() => {
     scene = new ThreeScene({
         canvasEl: canvasRef.value!,
         wrapper: canvasWrapperRef.value!,
-        cameraPosition: new Vector3(5, 5, 10),
+        cameraPosition: new Vector3(...DEFAULT_VIEW_DIRECTION),
+        onResize: applyOpeningZoom,
     });
 
     orbitControls = new OrbitControlsService({
-        camera: scene.camera,
+        cameras: scene.cameras,
         domElement: scene.domElement,
         onUpdate: scene.onUpdate,
+        getResetScale,
+        getZoomPivot,
     });
     scene.addService(orbitControls);
 
-    // added after the orbit controls, so it measures the camera they moved this frame
-    canvasTransform = new CanvasTransformService({
-        camera: scene.camera,
-        renderer: scene.renderer,
-        getTarget: () => orbitControls!.controls.target,
-        onUpdate: scene.onUpdate,
-    });
-    scene.addService(canvasTransform);
-
-    // @TODO replace with the diagram's own objects; until then these show the scene is alive
     grid = new Grid3D();
     axesGizmo = new AxesGizmo();
     scene.scene.add(grid, axesGizmo);
+
+    // added after the orbit controls, so it measures the camera they moved this frame
+    canvasTransform = new CanvasTransformService({
+        getCamera: () => scene!.camera,
+        renderer: scene.renderer,
+        getTarget: () => orbitControls!.controls.target,
+        onUpdate: scene.onUpdate,
+        // the side views show the grid in another plane, and the scale is measured on it
+        getFloorAxis: () => grid?.normalAxis ?? 'y',
+    });
+    scene.addService(canvasTransform);
 
     scene.initialize();
 
     scaleBar = new ScaleBar({ container: canvasWrapperRef.value! });
 
     // subscribed after the orbit controls, so it shows the camera they turned this frame
-    viewCube = new ViewCube({ container: canvasWrapperRef.value!, camera: scene.camera, onUpdate: scene.onUpdate });
+    viewCube = new ViewCube({ container: canvasWrapperRef.value!, getCamera: () => scene!.camera, onUpdate: scene.onUpdate });
     viewCube.initialize();
+    axisIndicator = new AxisIndicator({ container: canvasWrapperRef.value!, getCamera: () => scene!.camera, onUpdate: scene.onUpdate });
+    axisIndicator.initialize();
 
-    // the grid and the scale bar show the scale and spacing CanvasTransformService measured at the orbit target, and
-    // the axes gizmo keeps its size on screen
+    cameraControls = new CameraControlsService({
+        orbit: orbitControls,
+        grid,
+        onViewChange: (view) => calc.actions.setView(view.side, view.reversed),
+    });
+    // back to the side of before a tab switch
+    cameraControls.restore(calc.session.view);
+    viewCubeInteraction = new ViewCubeInteractionService({
+        viewCube,
+        onSelect: (target) => target.kind === 'face'
+            ? cameraControls?.selectFace(target.side, target.reversed)
+            : cameraControls?.selectCorner(target.direction),
+        wheelTarget: scene.domElement,
+    });
+    viewCubeInteraction.initialize();
+
+    // the grid and the scale bar show the scale and spacing CanvasTransformService measured at the orbit target
     unsubscribeViewChange = canvasTransform.onViewChange((state) => {
         grid?.update(state);
         scaleBar?.update(state);
-        if (canvasTransform) {
-            axesGizmo?.update(canvasTransform);
-        }
     });
 });
+
+useHotKey('exitView', () => appInfoPanelAPI.infoPanelState.topic === null && (cameraControls?.exitToFree() ?? false));
 
 onUnmounted(() => {
     unsubscribeViewChange?.();
     scaleBar?.dispose();
+    viewCubeInteraction?.dispose();
     viewCube?.dispose();
+    axisIndicator?.dispose();
     grid?.dispose();
     orbitControls?.dispose();
     scene?.dispose();

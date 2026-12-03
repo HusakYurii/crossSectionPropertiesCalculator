@@ -1,5 +1,6 @@
 import { computed, reactive } from 'vue';
-import { GRID_SNAP, WORLD_UNIT } from '@packages-diagram-loads/canvas/constants/canvasInteraction';
+import { GRID_SNAP } from '@packages-diagram-loads/canvas/gridSnap';
+import { WORLD_UNIT } from '@packages-diagram-loads/canvas/services/CanvasTransformService';
 import { getActiveSnapStep } from '@packages-diagram-loads/canvas/gridSnap';
 import type { GridSnapSetting, GridSnapStep } from '@packages-diagram-loads/canvas/gridSnap.types';
 

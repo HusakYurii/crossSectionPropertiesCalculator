@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { getActiveSnapStep, snapValue, snapVector3 } from '@packages-diagram-loads/canvas/gridSnap';
 import { getGridSpacing } from '@packages-diagram-loads/canvas/services/CanvasTransformService';
-import { GRID_SNAP } from '@packages-diagram-loads/canvas/constants/canvasInteraction';
+import { GRID_SNAP } from '@packages-diagram-loads/canvas/gridSnap';
+import { GRID } from '@packages-diagram-loads/canvas/primitives/Grid3D';
+import { ZOOM_SCALE } from '@packages-diagram-loads/canvas/services/OrbitControlsService';
 import { useGridSnapControl } from '@packages-diagram-loads/features/free-body-diagram-viewer/useGridSnapControl';
 
 /** every step of the grid ladder, from P = 1e-3 to 1e7 CSS px per m */
@@ -20,6 +22,12 @@ describe('GRID_SNAP.STEPS', () => {
 		for (const step of GRID_SNAP.STEPS) {
 			expect(ladder).toContain(step);
 		}
+	});
+
+	it('go from the finest grid step to the coarsest the view zooms out to, so every step can be seen on the grid', () => {
+		const steps: number[] = [...GRID_SNAP.STEPS];
+		expect(Math.max(...steps)).toBe(getGridSpacing(ZOOM_SCALE.MIN).step);
+		expect(Math.min(...steps)).toBe(GRID.MIN_STEP);
 	});
 });
 
@@ -83,7 +91,7 @@ describe('useGridSnapControl', () => {
 
 	it('lists the steps in m', () => {
 		expect(useGridSnapControl().options.map((option) => option.label)).toEqual([
-			'10 m', '5 m', '1 m', '0.5 m', '0.1 m', '0.05 m', '0.01 m',
+			'5 m', '1 m', '0.5 m', '0.1 m', '0.05 m', '0.01 m',
 		]);
 	});
 

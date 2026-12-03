@@ -5,7 +5,6 @@ import {
 	MathUtils,
 	Mesh,
 	Points,
-	PerspectiveCamera,
 	Scene,
 	WebGLRenderer,
 	type ColorRepresentation,
@@ -17,6 +16,8 @@ import type { Service } from '@/shared/types/service';
 import { ResizeService } from '@/shared/services/canvas/ResizeService';
 import type { CanvasSize } from '@/shared/services/canvas/canvas.types';
 import type { UpdateCallback, Unsubscribe } from './ThreeScene.types';
+import type { ViewCamera } from '../viewportMath.types';
+import { VIEW_CAMERA, ViewCameras } from './ViewCameras';
 
 type ThreeSceneProps = {
 	canvasEl: HTMLCanvasElement;
@@ -42,11 +43,7 @@ type ThreeSceneProps = {
 };
 
 const DEFAULTS = {
-	FOV: 75,
-	// 1 world unit is 1 m: close enough for the 1 cm grid, far enough for the grid of the most zoomed-out view
-	// (OrbitControlsService keeps the camera between 0.1 m and 500 m from its target)
-	NEAR: 0.01,
-	FAR: 5000,
+	FOV: VIEW_CAMERA.FOV,
 	// the renderer gets expensive above 2 and the difference is not visible
 	MAX_PIXEL_RATIO: 2,
 } as const;
@@ -64,13 +61,13 @@ export function getHorPlusFov(baseFov: number, aspect: number): number {
 }
 
 /**
- * The part every three.js view has in common: the scene, the camera, the WebGL renderer, following the size of
- * its wrapper, and a render loop that tells its listeners how much time passed. A view adds its objects to
+ * The part every three.js view has in common: the scene, the cameras (perspective and orthographic, see
+ * ViewCameras; `camera` is the active one), the WebGL renderer, following the size of its wrapper, and a render loop that tells its listeners how much time passed. A view adds its objects to
  * `scene` and its interaction services on top.
  */
 export class ThreeScene implements Service {
 	readonly scene: Scene;
-	readonly camera: PerspectiveCamera;
+	readonly cameras: ViewCameras;
 	readonly renderer: WebGLRenderer;
 
 	private _resizeService: ResizeService;
@@ -96,9 +93,9 @@ export class ThreeScene implements Service {
 		this.scene.background = new Color(props.backgroundColor ?? CANVAS_COLORS.BACKGROUND);
 
 		// the aspect is set on the first resize, the wrapper has no size yet
-		this.camera = new PerspectiveCamera(this._baseFov, 1, DEFAULTS.NEAR, DEFAULTS.FAR);
+		this.cameras = new ViewCameras(this._baseFov);
 		if (props.cameraPosition) {
-			this.camera.position.copy(props.cameraPosition);
+			this.cameras.perspective.position.copy(props.cameraPosition);
 		}
 
 		this.renderer = new WebGLRenderer({ canvas: props.canvasEl, antialias: true });
@@ -109,6 +106,11 @@ export class ThreeScene implements Service {
 			minSize: { width: 0, height: 0 },
 			onResize: this._handleResize,
 		});
+	}
+
+	/** the camera the view renders with: perspective in the free view, orthographic in the side views */
+	get camera(): ViewCamera {
+		return this.cameras.camera;
 	}
 
 	get domElement(): HTMLCanvasElement {
@@ -179,9 +181,8 @@ export class ThreeScene implements Service {
 		}
 
 		const aspect = displayWidth / displayHeight;
-		this.camera.aspect = aspect;
-		this.camera.fov = this._useFovAdjustment ? getHorPlusFov(this._baseFov, aspect) : this._baseFov;
-		this.camera.updateProjectionMatrix();
+		const fov = this._useFovAdjustment ? getHorPlusFov(this._baseFov, aspect) : this._baseFov;
+		this.cameras.setViewport(displayWidth, displayHeight, fov);
 
 		this._lastSize = size;
 		this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this._maxPixelRatio));

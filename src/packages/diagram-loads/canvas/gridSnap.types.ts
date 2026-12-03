@@ -1,4 +1,4 @@
-import type { GRID_SNAP } from './constants/canvasInteraction';
+import type { GRID_SNAP } from './gridSnap';
 
 /** a step of the snap control, in m */
 export type GridSnapStep = (typeof GRID_SNAP.STEPS)[number];
