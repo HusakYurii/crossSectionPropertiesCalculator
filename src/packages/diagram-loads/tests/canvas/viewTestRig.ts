@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { Vector3 } from 'three';
 import { ViewCameras } from '@packages-diagram-loads/canvas/core/ViewCameras';
 import { OrbitControlsService } from '@packages-diagram-loads/canvas/services/OrbitControlsService';
@@ -36,9 +37,25 @@ export function makeElement() {
 	const dispatch = (type: string, event: object) => [...(listeners.get(type) ?? [])].forEach((listener) => listener(event));
 	const wheel = (clientX: number, clientY: number, deltaY: number) =>
 		dispatch('wheel', { clientX, clientY, deltaY, deltaMode: 0, ctrlKey: false, preventDefault: noop });
-	/** a mouse pointer event (pointerdown, pointermove, pointerup) at client (x, y) */
-	const pointer = (type: 'pointerdown' | 'pointermove' | 'pointerup', clientX: number, clientY: number, button = 2) =>
-		dispatch(type, { type, clientX, clientY, button, pointerId: 1, pointerType: 'mouse', preventDefault: noop });
+	/**
+	 * a mouse pointer event (pointerdown, pointermove, pointerup, pointercancel, pointerleave) at client (x, y). `buttons` is left out
+	 * unless given; `target` is the element the event is aimed at. Returns the event, whose stopPropagation and
+	 * preventDefault are spies.
+	 */
+	const pointer = (
+		type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel' | 'pointerleave',
+		clientX: number,
+		clientY: number,
+		button = 2,
+		extra: { buttons?: number; target?: unknown } = {},
+	) => {
+		const event = {
+			type, clientX, clientY, button, pointerId: 1, pointerType: 'mouse', ...extra,
+			preventDefault: vi.fn(), stopPropagation: vi.fn(),
+		};
+		dispatch(type, event);
+		return event;
+	};
 	return { element, wheel, pointer };
 }
 

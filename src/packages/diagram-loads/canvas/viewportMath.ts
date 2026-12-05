@@ -144,6 +144,28 @@ export function intersectAxisPlane(ray: Ray, axis: GridAxis, offset: number, out
 	return out;
 }
 
+const _viewNormal = new Vector3();
+const _viewOffset = new Vector3();
+
+/**
+ * Where `ray` meets the view plane through `through`: the plane facing the camera (its normal is the camera's forward
+ * direction), into `out`. Moving along it changes x, y and z as much as the camera faces them: seen from above it is
+ * about the floor, seen level it stands upright. The camera's world matrix must be current. null when the ray runs
+ * along the plane or meets it behind its origin.
+ */
+export function intersectViewPlane(ray: Ray, camera: ViewCamera, through: Vector3, out: Vector3): Vector3 | null {
+	const normal = camera.getWorldDirection(_viewNormal);
+	const denominator = ray.direction.dot(normal);
+	if (Math.abs(denominator) < PARALLEL_EPSILON) {
+		return null;
+	}
+	const t = _viewOffset.subVectors(through, ray.origin).dot(normal) / denominator;
+	if (!(t >= 0) || !Number.isFinite(t)) {
+		return null;
+	}
+	return ray.at(t, out);
+}
+
 /**
  * The client px at which a world point shows, into `out`: the inverse of picking. null for a point behind a
  * perspective camera, where it is not on screen at all. The camera's world matrix must be current.

@@ -11,7 +11,9 @@ import type { InfoTopic } from '@/app/state/ui/infoTopics';
 import HelpPages from '@/app/features/help-docs/HelpPages.vue';
 import { closeInfoPanel, infoPanelState, openInfoPanel } from '@/app/state/ui/infoPanel';
 import { useHotKey } from '@/shared/composables/useHotKey';
+import KeyboardTab from '@/shared/components/KeyboardTab.vue';
 import { nativeHotKeysService } from '@/shared/services/hotkeys/NativeHotKeysService';
+import { keyboardKeyInputService } from '@/shared/services/hotkeys/KeyboardKeyInputService';
 import { appHistory } from '@/app/history/AppHistory';
 import { state } from '@/app/state/state';
 import { DIAGRAM_TAB } from '@/app/state/appState';
@@ -36,12 +38,17 @@ const shouldInert = computed(() => infoPanelState.topic !== null);
 
 onMounted(() => {
 	nativeHotKeysService.initialize();
+	// keys and shortcuts of a tab answer only while it is the active one
+	keyboardKeyInputService.initialize(() => appState.session.activeTabID);
 	document.addEventListener('contextmenu', (e) => {
 		e.preventDefault()
 	})
 })
 
-onUnmounted(() => nativeHotKeysService.deactivate());
+onUnmounted(() => {
+	nativeHotKeysService.deactivate();
+	keyboardKeyInputService.deactivate();
+});
 
 </script>
 
@@ -60,10 +67,13 @@ onUnmounted(() => nativeHotKeysService.deactivate());
 			</template>
 		</TopPanel>
 
-		<DiagramAndLoadsWorkspace v-if="appState.session.activeTabID === DIAGRAM_TAB"
-			v-model:panel-width="diagramPanelWidth" :items="diagramItems" @open="state.openCsTab"
-			@create="state.createCsProject($event)" />
-		<CSCalculatorWorkspace v-else-if="activeCalculator" :key="activeCalculator.id" :calculator="activeCalculator" />
+		<KeyboardTab v-if="appState.session.activeTabID === DIAGRAM_TAB" :key="DIAGRAM_TAB" :tab-id="DIAGRAM_TAB">
+			<DiagramAndLoadsWorkspace v-model:panel-width="diagramPanelWidth" :items="diagramItems"
+				@open="state.openCsTab" @create="state.createCsProject($event)" />
+		</KeyboardTab>
+		<KeyboardTab v-else-if="activeCalculator" :key="activeCalculator.id" :tab-id="activeCalculator.id">
+			<CSCalculatorWorkspace :calculator="activeCalculator" />
+		</KeyboardTab>
 
 		<AppTabs />
 

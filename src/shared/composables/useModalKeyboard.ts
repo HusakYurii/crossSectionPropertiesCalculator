@@ -1,4 +1,18 @@
-import { hasModKey, hasOwnEnterAction, isImeComposing } from '@/shared/services/hotkeys/NativeHotKeysService';
+import { hasModKey, isImeComposing } from '@/shared/services/hotkeys/KeyboardKeyInputService';
+
+// Elements where Enter already does something of its own, so a dialog must not take it over
+const OWN_ENTER_SELECTOR = [
+	'button', 'a[href]', 'summary', 'select', 'textarea',
+	'[contenteditable=""]', '[contenteditable="true"]',
+	'input[type=button]', 'input[type=submit]', 'input[type=reset]', 'input[type=file]',
+	'input[type=image]', 'input[type=color]',
+	'[role=button]', '[role=combobox]', '[role=listbox]', '[role=menuitem]',
+	'[data-own-enter]',
+].join(',');
+
+const hasOwnEnterAction = (target: EventTarget | null) => {
+	return target instanceof Element && target.closest(OWN_ENTER_SELECTOR) !== null;
+}
 
 type ModalKeyboardOptions = {
 	onCancel: () => void;

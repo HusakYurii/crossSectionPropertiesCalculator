@@ -5,7 +5,7 @@ import { DRAG_THRESHOLD, OBJECT_SNAP } from '../constants';
 import { roundTo } from '@packages-cs-calculator/math/round';
 import type { ObjectSnapMarkerModel } from '../objectSnap/ObjectSnapMarkers.types';
 import type { InputService } from '@packages-cs-calculator/canvas';
-import { isImeComposing } from '@/shared/services/hotkeys/NativeHotKeysService';
+import { isImeComposing } from '@/shared/services/hotkeys/KeyboardKeyInputService';
 
 type ObjectSnapInteractionServiceProps = {
 	inputService: InputService;

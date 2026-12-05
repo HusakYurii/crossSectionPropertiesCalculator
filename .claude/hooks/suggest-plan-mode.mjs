@@ -15,6 +15,14 @@ const readStdin = async () => {
 const input = JSON.parse((await readStdin()) || '{}');
 const prompt = String(input.prompt ?? '').trim();
 
+// TEMP debug: record every run so we can see whether Claude Code calls the hook at all.
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const logFile = join(dirname(fileURLToPath(import.meta.url)), '..', 'tmp', 'suggest-plan-mode.log');
+mkdirSync(dirname(logFile), { recursive: true });
+appendFileSync(logFile, `${new Date().toISOString()} mode=${input.permission_mode} words=${prompt.split(/\s+/).filter(Boolean).length} prompt=${JSON.stringify(prompt.slice(0, 60))}\n`);
+
 // Nothing to do: already planning, empty prompt, or a slash command.
 if (input.permission_mode === 'plan' || !prompt || prompt.startsWith('/')) process.exit(0);
 

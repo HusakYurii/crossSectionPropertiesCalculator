@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import type { Point } from '@packages-cs-calculator/types/geometry';
 import { POLYGON_LIMITS } from '@packages-cs-calculator/solvers';
 import { roundTo } from '@packages-cs-calculator/math/round';
-import { hasModKey } from '@/shared/services/hotkeys/NativeHotKeysService';
+import { hasModKey } from '@/shared/services/hotkeys/KeyboardKeyInputService';
 
 // the points are edited in place, the same way the canvas editor edits them
 const points = defineModel<Point[]>('points', { required: true });

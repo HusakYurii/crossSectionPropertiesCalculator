@@ -18,7 +18,7 @@ provideCalculatorData(calc);
 const appInfoPanelAPI = useAppInfoPanelAPI<CsInfoTopic>();
 
 // Cmd/Ctrl+C copies the selected shape, Cmd/Ctrl+V pastes it, Cmd/Ctrl+D duplicates it without touching the clipboard.
-// They only run while this workspace is mounted, which is only the active tab. Like the app undo they are in the bubble phase, so a modal that stops keydown keeps them quiet.
+// They answer only while this workspace's tab is active (App wraps it in KeyboardTab). Like the app undo they are in the bubble phase, so a modal that stops keydown keeps them quiet.
 // Returning false (nothing to do) leaves the browser its own behaviour, e.g. Cmd+D (bookmark) with no shape selected
 const isClipboardBlocked = () => (appInfoPanelAPI.infoPanelState.topic !== null) || calc.history.isBlocked();
 useHotKey('copy', () => !isClipboardBlocked() && copySelectedShape(calc));

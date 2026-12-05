@@ -1,92 +1,56 @@
 import type { Service } from '@/shared/types/service';
+import type { KeyboardKey } from './KeyboardKeyInputService.types';
 import type { HotKeyHandler, HotKeyId, HotKeyOptions } from './NativeHotKeysService.types';
-import { MAC_HOT_KEYS_LABELS, WINDOWS_HOT_KEYS_LABELS } from './hotKeysLabels';
+import type { KeyboardKeyInputService } from './KeyboardKeyInputService';
+import { KEYBOARD_KEYS, KeyHandlers, hasModKey, isEditingNativeInputsNow, keyboardKeyInputService } from './KeyboardKeyInputService';
 import { operatingSystemService } from './OperatingSystemService';
 
-// SELECT is not here: it has no native undo, and focus stays on it after a change, so Cmd+Z must still reach the history
-const inputTags = new Set(['INPUT', 'TEXTAREA']);
-export const isEditingNativeInputsNow = (target: EventTarget | null) => {
-	return target instanceof HTMLElement
-		&& (target.isContentEditable || inputTags.has(target.tagName));
-}
-
-/*
-	On a non-Latin layout `key` is a localized character, so the physical key decides;
-	Latin layouts (Dvorak) go by key
-*/
-export const isLetterPressed = (event: KeyboardEvent, letter: string, code: string) => {
-	const key = event.key.toLowerCase();
-	return key === letter || (event.code === code && !/^[a-z]$/.test(key));
-}
-
-/** a key that belongs to an input method (IME) composition is not a command */
-export const isImeComposing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229;
-
-/** Cmd on Mac, Ctrl elsewhere */
-export const hasModKey = (event: { ctrlKey: boolean; metaKey: boolean }) => event.ctrlKey || event.metaKey;
-
-// Elements where Enter already does something of its own, so a dialog must not take it over
-const OWN_ENTER_SELECTOR = [
-	'button', 'a[href]', 'summary', 'select', 'textarea',
-	'[contenteditable=""]', '[contenteditable="true"]',
-	'input[type=button]', 'input[type=submit]', 'input[type=reset]', 'input[type=file]',
-	'input[type=image]', 'input[type=color]',
-	'[role=button]', '[role=combobox]', '[role=listbox]', '[role=menuitem]',
-	'[data-own-enter]',
-].join(',');
-
-export const hasOwnEnterAction = (target: EventTarget | null) => {
-	return target instanceof Element && target.closest(OWN_ENTER_SELECTOR) !== null;
-}
-
 type HotKeyDefinition = {
-	matches: (event: KeyboardEvent) => boolean;
-}
+	key: KeyboardKey;
+	shift?: boolean;
+	/** an auto-repeated press counts too */
+	repeat?: boolean;
+	/** an extra condition, checked last */
+	when?: () => boolean;
+};
 
-/** Cmd/Ctrl+letter with no Alt, no Shift and no auto-repeat */
-const isPlainModLetter = (event: KeyboardEvent, letter: string, code: string) => {
-	return hasModKey(event) && !event.altKey && !event.shiftKey && !event.repeat && isLetterPressed(event, letter, code);
-}
-
+/** Cmd/Ctrl (+ Shift) + a key of KeyboardKeyInputService, never with Alt */
 export const HOT_KEYS: Record<HotKeyId, HotKeyDefinition> = {
-	undo: {
-		matches: (e) => hasModKey(e) && !e.altKey && !e.shiftKey && isLetterPressed(e, 'z', 'KeyZ'),
-	},
-	redo: {
-		matches: (e) => hasModKey(e) && !e.altKey && e.shiftKey && isLetterPressed(e, 'z', 'KeyZ'),
-	},
-	copy: {
-		// selected text on the page is copied the usual way
-		matches: (e) => isPlainModLetter(e, 'c', 'KeyC') && !window.getSelection()?.toString(),
-	},
-	paste: {
-		matches: (e) => isPlainModLetter(e, 'v', 'KeyV'),
-	},
-	duplicate: {
-		matches: (e) => isPlainModLetter(e, 'd', 'KeyD'),
-	},
-	exitView: {
-		matches: (e) => e.key === 'Escape' && !hasModKey(e) && !e.altKey && !e.shiftKey && !e.repeat && !isImeComposing(e),
-	},
+	undo: { key: 'Z', repeat: true },
+	redo: { key: 'Z', shift: true, repeat: true },
+	// selected text on the page is copied the usual way
+	copy: { key: 'C', when: () => !window.getSelection()?.toString() },
+	paste: { key: 'V' },
+	duplicate: { key: 'D' },
 };
 
 const HOT_KEY_IDS = Object.keys(HOT_KEYS) as HotKeyId[];
 
+export const isHotKeyPressed = (event: KeyboardEvent, id: HotKeyId): boolean => {
+	const { key, shift = false, repeat = false, when } = HOT_KEYS[id];
+	return hasModKey(event) && !event.altKey && event.shiftKey === shift && (repeat || !event.repeat)
+		&& KEYBOARD_KEYS[key].isPressed(event) && (when?.() ?? true);
+}
+
 /**
- * Detects the app shortcuts and calls the subscribed handlers.
+ * The Cmd/Ctrl shortcuts of the app, built on the keys of KeyboardKeyInputService.
+ * Like there, only the handlers of the active app tab (and the app's own) are called, and the newest one wins.
  *
  * Bubble subscribers (the app history, the shape clipboard): a modal that stops keydown from bubbling silences them.
  *
  * Capture subscribers (the history of the shape dialog): the modal's stop would hide the key from them too,
  * so they listen in the capture phase. They always preventDefault and stop the event, so the key never reaches
  * the bubble subscribers, even when the handler is blocked and does nothing. Do not unify the two.
- *
- * If several handlers are subscribed to one id in the same phase, only the most recently added one is called
- * (a dialog opened later wins).
  */
 export class NativeHotKeysService implements Service {
-	private _bubbleHandlers = new Map<HotKeyId, HotKeyHandler[]>();
-	private _captureHandlers = new Map<HotKeyId, HotKeyHandler[]>();
+	private _bubbleHandlers = new KeyHandlers<HotKeyId, HotKeyHandler>();
+	private _captureHandlers = new KeyHandlers<HotKeyId, HotKeyHandler>();
+	/** the key labels and the active app tab */
+	private _keys: KeyboardKeyInputService;
+
+	constructor(keys: KeyboardKeyInputService = keyboardKeyInputService) {
+		this._keys = keys;
+	}
 
 	initialize(): void {
 		window.addEventListener('keydown', this._onCaptureKeyDown, true);
@@ -98,37 +62,24 @@ export class NativeHotKeysService implements Service {
 		window.removeEventListener('keydown', this._onBubbleKeyDown, false);
 	}
 
-	on(id: HotKeyId, handler: HotKeyHandler, options: HotKeyOptions = {}): () => void {
-		const map = options.capture ? this._captureHandlers : this._bubbleHandlers;
-		const list = map.get(id) ?? [];
-		list.push(handler);
-		map.set(id, list);
-		return () => {
-			const current = map.get(id);
-			const index = current?.lastIndexOf(handler) ?? -1;
-			if (index !== -1) {
-				current!.splice(index, 1);
-			}
-		};
+	on(id: HotKeyId, handler: HotKeyHandler, { capture = false, tab = null }: HotKeyOptions = {}): () => void {
+		return (capture ? this._captureHandlers : this._bubbleHandlers).add(id, handler, tab);
 	}
 
 	/** the shortcut text for menu hints, in the layout of the current OS */
 	getLabel(id: HotKeyId): string {
-		return (operatingSystemService.isMacOS() ? MAC_HOT_KEYS_LABELS : WINDOWS_HOT_KEYS_LABELS)[id];
+		const { key, shift } = HOT_KEYS[id];
+		const label = this._keys.getLabel(key);
+		return operatingSystemService.isMacOS() ? `${shift ? '⇧' : ''}⌘${label}` : `Ctrl+${shift ? 'Shift+' : ''}${label}`;
 	}
 
-	private _match(event: KeyboardEvent, map: Map<HotKeyId, HotKeyHandler[]>): HotKeyHandler | null | undefined {
+	private _match(event: KeyboardEvent, handlers: KeyHandlers<HotKeyId, HotKeyHandler>): HotKeyHandler | undefined {
 		// the native undo, copy and paste of a text field keep working
 		if (isEditingNativeInputsNow(event.target)) {
 			return undefined;
 		}
-		for (const id of HOT_KEY_IDS) {
-			if (HOT_KEYS[id].matches(event)) {
-				const list = map.get(id);
-				return list?.[list.length - 1];
-			}
-		}
-		return undefined;
+		const id = HOT_KEY_IDS.find((hotKey) => isHotKeyPressed(event, hotKey));
+		return id && handlers.latest(id, this._keys.isActiveTab);
 	}
 
 	private _onCaptureKeyDown = (event: KeyboardEvent): void => {
@@ -143,10 +94,7 @@ export class NativeHotKeysService implements Service {
 
 	private _onBubbleKeyDown = (event: KeyboardEvent): void => {
 		const handler = this._match(event, this._bubbleHandlers);
-		if (!handler) {
-			return;
-		}
-		if (handler() !== false) {
+		if (handler && handler() !== false) {
 			event.preventDefault();
 		}
 	};

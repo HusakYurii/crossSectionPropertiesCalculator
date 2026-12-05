@@ -1,6 +1,6 @@
 import { ref } from "vue";
 import type { Directive } from "vue";
-import { isImeComposing } from '@/shared/services/hotkeys/NativeHotKeysService';
+import { isImeComposing } from '@/shared/services/hotkeys/KeyboardKeyInputService';
 
 type RenameListItemOptions = {
 	// undefined when the item no longer exists

@@ -5,7 +5,7 @@ import { CURSOR, MOUSE_BUTTON } from '@packages-cs-calculator/canvas/constants/c
 import { POLYGON_EDITOR_INTERACTION } from '../constants';
 import { lockAndSnap, snapPoint } from "@packages-cs-calculator/math/snap";
 import { roundTo } from "@packages-cs-calculator/math/round";
-import { hasModKey, isImeComposing } from "@/shared/services/hotkeys/NativeHotKeysService";
+import { hasModKey, isImeComposing } from "@/shared/services/hotkeys/KeyboardKeyInputService";
 
 type PolygonEditorProps = {
 	canvas: HTMLCanvasElement;

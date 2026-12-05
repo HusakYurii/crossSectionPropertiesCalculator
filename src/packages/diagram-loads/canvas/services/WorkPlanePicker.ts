@@ -1,7 +1,7 @@
 import { Ray, Vector2, Vector3 } from 'three';
 import type { GridAxis } from '../primitives/Grid3D.types';
 import { snapVector3 } from '../gridSnap';
-import { clientToNdc, getPointerRay, intersectAxisPlane, worldToClient } from '../viewportMath';
+import { clientToNdc, getPointerRay, intersectAxisPlane, intersectViewPlane, worldToClient } from '../viewportMath';
 import type { ViewCamera } from '../viewportMath.types';
 
 type WorkPlanePickerProps = {
@@ -51,6 +51,28 @@ export class WorkPlanePicker {
 		camera.updateMatrixWorld();
 		getPointerRay(camera, ndc, this._ray);
 		return intersectAxisPlane(this._ray, this._getPlaneAxis(), 0, out);
+	}
+
+	/**
+	 * The point under the client px on the view plane through `through` (the plane facing the camera, see
+	 * intersectViewPlane), into `out`, snapped like pick. What the free view places on: x, y and z all follow the
+	 * pointer as the camera faces them. null where the pointer ray misses the plane.
+	 */
+	pickOnViewPlane(clientX: number, clientY: number, through: Vector3, snapStep: number | null, out: Vector3): Vector3 | null {
+		const hit = this.pickOnViewPlaneExact(clientX, clientY, through, this._hit);
+		return hit ? snapVector3(hit, snapStep, out) : null;
+	}
+
+	/** like pickOnViewPlane, but neither snapped nor rounded */
+	pickOnViewPlaneExact(clientX: number, clientY: number, through: Vector3, out: Vector3): Vector3 | null {
+		const ndc = clientToNdc(this._domElement.getBoundingClientRect(), clientX, clientY, this._ndc);
+		if (!ndc) {
+			return null;
+		}
+		const camera = this._getCamera();
+		camera.updateMatrixWorld();
+		getPointerRay(camera, ndc, this._ray);
+		return intersectViewPlane(this._ray, camera, through, out);
 	}
 
 	/** the client px a world point shows at, into `out`; null behind the camera */
